@@ -23,3 +23,14 @@ Appli perso d'Ilian : lecteur audio du Coran inspiré de Quranify, en PWA (iPhon
 
 ## Étape 2 prévue
 Playlists, son de fond (ambiances), minuteur de sommeil, téléchargement hors ligne des sourates, texte du Coran.
+
+
+## v1.1 (déc. 2026) — ajouts
+- Récitants : 23 au total. Ajoutés : `mansor` (Mansour Al-Salimi, 1 source mp3quran), `lhdan` (Muhammad Al-Luhaidan, mp3quran + quranicaudio), `asim` (Asim Al-Luhaidan, 1 source), `islam` (Islam Sobhi, 109 sourates, 1 source ; champ `only` = sourates dispo ; manquent 37, 39, 40, 45, 65). Les récitants à source unique n'ont PAS de secours : si mp3quran est en panne, ils ne jouent pas.
+- État v2 (`assaj.v1`, champ `v:2`) : `fav2` = ["recId:n"], `pin` (épinglés, affichés en premier ; défaut mansor, asim, lhdan), `hid` (masqués). Migration automatique de l'ancien `favs` (numéros) vers `fav2` avec le récitant courant + préremplissage "islam:88".
+- Page Favoris (`#favView`) + liste de lecture `PL` (enchaîne les favoris, `goNext/prev`). Étoile du lecteur = favori (récitant + sourate).
+- Audition (`#aud`) : 30 s d'Ar-Rahman (55) par récitant non épinglé/non masqué ; 👍 épingle, 👎 masque ; flag `AUD` protège les écouteurs audio (stats, position, media session). Gérer les récitants : feuille avec ★ / Visible-Masqué.
+- Sourates indisponibles : grisées (`.qi.na`), `load()` refuse + toast, suivant/précédent les sautent.
+- SW cache `assaj-v2`. Tests : t1.py (34), t4.py (29), t3.py (mise en page).
+- Non trouvés dans les sources gratuites : Mahdi ash-Shishani, Abdul Rahman Mossad (seulement ~12 sourates sur archive.org via surahquran, pas complet), Omar Bn DiaaAldeen.
+- Reste (étape 2, sur demande) : minuteur de sommeil, playlists, sons de fond (curseur de volume), hors-ligne, texte du Coran.

@@ -258,6 +258,54 @@ body.player-open #tabs,body.player-open #mini,body.player-open #tabMini,body.pla
 #preview{margin:10px 16px 0;padding:10px 14px;border-radius:14px;background:rgba(255,214,10,.14);color:#ffd60a;font-size:13px;line-height:1.4;display:none}
 .inframe #preview{display:block}
 
+/* ---------- page Favoris ---------- */
+.page{position:fixed;inset:0;z-index:15;overflow-y:auto;overscroll-behavior:contain;background:radial-gradient(120% 40% at 50% 0%,#2a2c38 0%,#0a0b10 60%,#05070f 100%);
+  padding:calc(var(--st) + 12px) 0 calc(var(--sb) + 200px);transform:translate3d(0,24px,0);opacity:0;visibility:hidden;transition:opacity .25s,transform .4s var(--ease),visibility 0s .4s}
+.page.open{transform:none;opacity:1;visibility:visible;transition-delay:0s}
+.page .back{margin:0 16px 4px}
+.hero{display:flex;flex-direction:column;align-items:center;text-align:center;padding:2px 24px 0}
+.hero .bigic{width:112px;height:112px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.1);box-shadow:0 0 70px rgba(255,214,10,.16)}
+.hero .bigic svg{width:56px;height:56px;color:#fff}
+.hero h2{font-size:30px;font-weight:800;letter-spacing:-.02em;margin-top:14px}
+.hero p{color:var(--muted);font-size:15px;margin-top:4px;line-height:1.4}
+.hero .btns{display:flex;gap:12px;margin-top:16px;align-items:center}
+.hero .btns .circle-btn{width:46px;height:46px}
+.btn-play{display:inline-flex;align-items:center;gap:8px;height:46px;padding:0 26px;border-radius:23px;background:#fff;color:#000;font-weight:700;font-size:17px}
+.btn-play svg{width:18px;height:18px}
+.favrow{cursor:pointer}
+.favrow .t b>span{display:inline;font-size:14px;color:var(--muted);font-weight:500}
+.unfav{width:36px;height:36px;display:grid;place-items:center;flex:none;border-radius:50%;margin-right:-6px}
+.unfav svg{width:22px;height:22px}
+.unfav:active{background:rgba(255,255,255,.1)}
+.pillbar{display:flex;gap:10px;margin-top:6px}
+.qi.na{opacity:.38}
+/* gérer les récitants */
+.mrow{display:flex;align-items:center;gap:10px;padding:7px 10px}
+.mname{flex:1;min-width:0;font-size:15px;font-weight:600;line-height:1.25}
+.mname small{display:block;font-weight:400;font-size:13px;color:var(--muted);font-family:"Amiri","Geeza Pro",serif;direction:rtl;text-align:left}
+.mbtn{min-width:40px;height:34px;padding:0 10px;border-radius:17px;background:rgba(255,255,255,.08);color:var(--muted);font-size:16px;font-weight:700;flex:none}
+.mbtn.txt{font-size:13px;min-width:74px}
+.mbtn.on{background:#fff;color:#000}
+.mhint{font-size:13px;color:var(--muted);text-align:center;padding:0 18px 10px;line-height:1.4}
+/* audition */
+#aud{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;background:radial-gradient(120% 60% at 50% 0%,#1a2f7a 0%,#070b1f 60%,#05070f 100%);
+  padding:calc(var(--st) + 10px) 20px calc(var(--sb) + 18px);transform:translate3d(0,100%,0);visibility:hidden;transition:transform .5s var(--ease),visibility 0s .5s}
+#aud.open{transform:none;visibility:visible;transition:transform .5s var(--ease),visibility 0s}
+.aud-top{display:flex;align-items:center;justify-content:space-between}
+.aud-count{font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums}
+.aud-body{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;min-height:0}
+.aud-name{font-size:28px;font-weight:800;letter-spacing:-.02em;margin-top:18px}
+.aud-ar{font-size:26px;color:var(--muted);margin-top:2px}
+.aud-hint{font-size:14px;color:var(--muted);margin-top:4px;min-height:20px;padding:0 10px}
+.aud-bar{width:min(80%,300px);height:5px;border-radius:3px;background:rgba(255,255,255,.2);overflow:hidden;margin:22px 0 12px}
+.aud-bar i{display:block;height:100%;background:#fff;transform-origin:left;transform:scaleX(0);transition:transform .3s linear}
+#aud.loading .aud-bar{opacity:.5}
+.aud-actions{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:center}
+.aud-actions[hidden]{display:none}
+.aud-btn{height:62px;border-radius:31px;font-size:17px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:8px}
+.aud-btn.no{background:rgba(255,69,58,.18);color:#ff6b61}
+.aud-btn.yes{background:#fff;color:#000}
+.aud-skip{height:62px;padding:0 14px;color:var(--muted);font-weight:600;font-size:16px}
 @media (max-height:700px){
   .artbox{width:min(58vw,240px)}
   .ctrls{margin:10px 0 8px}
@@ -304,11 +352,11 @@ body.player-open #tabs,body.player-open #mini,body.player-open #tabMini,body.pla
   <div id="preview">Aperçu : ici le son est bloqué. Il marchera dans la version installée sur ton iPhone (GitHub Pages). L'interface et les animations sont les vraies.</div>
   <div class="recent press" id="recent"></div>
 
-  <div class="sec"><h2>Récitants</h2><button data-go="1">Voir tout</button></div>
+  <div class="sec"><h2 id="homeRecTitle">Récitants</h2><button data-go="1">Voir tout</button></div>
   <div class="row hide-scroll" id="homeReciters"></div>
 
   <div id="favWrap" hidden>
-    <div class="sec"><h2>★ Vos favoris</h2></div>
+    <div class="sec"><h2>★ Vos favoris</h2><button id="favAll">Voir tout</button></div>
     <div class="row hide-scroll" id="homeFavs"></div>
   </div>
 
@@ -322,7 +370,10 @@ body.player-open #tabs,body.player-open #mini,body.player-open #tabMini,body.pla
 <!-- ===================== RÉCITANTS ===================== -->
 <main id="v-reciters" class="view hide-scroll" data-tab="1">
   <div class="top"><h1 class="title">Récitants</h1></div>
-  <p class="pad muted" style="font-size:14px;margin:2px 0 18px">Touche un récitant pour l'écouter.</p>
+  <div class="pad pillbar"><button class="pill press" id="recAud">🎧 Audition</button><button class="pill press" id="recManage">Gérer</button></div>
+  <p class="pad muted" style="font-size:14px;margin:12px 0 0;line-height:1.4">Touche un récitant pour l'écouter. « Audition » te fait entendre 30 secondes de chacun pour faire ton tri.</p>
+  <div id="recPinnedWrap"><div class="sec"><h2>Vos récitants</h2></div><div class="grid3" id="recPinned"></div></div>
+  <div class="sec"><h2 id="recAllTitle">Tous les récitants</h2></div>
   <div class="grid3" id="allReciters"></div>
 </main>
 
@@ -340,6 +391,11 @@ body.player-open #tabs,body.player-open #mini,body.player-open #tabMini,body.pla
     <button class="li" id="optAuto"><div class="t"><b>Enchaîner les sourates</b><span>Passe à la suivante à la fin</span></div><div class="switch" id="swAuto"></div></button>
     <div class="li"><div class="t"><b>Objectif du jour</b><span>Minutes d'écoute</span></div><div class="seg" id="segGoal"></div></div>
   </div>
+  <div class="glabel">Récitants</div>
+  <div class="list">
+    <button class="li" id="optAud"><div class="t"><b>Audition des récitants</b><span>Écoute 30 s de chacun, garde ceux que tu aimes</span></div></button>
+    <button class="li" id="optManage"><div class="t"><b>Gérer les récitants</b><span>Épingler, masquer, rétablir</span></div></button>
+  </div>
   <div class="glabel">Données</div>
   <div class="list">
     <button class="li" id="optReset"><div class="t"><b style="color:#ff453a">Réinitialiser les statistiques</b></div></button>
@@ -347,7 +403,7 @@ body.player-open #tabs,body.player-open #mini,body.player-open #tabMini,body.pla
   <div class="glabel">À propos</div>
   <div class="list">
     <div class="li"><div class="t"><b>Sources audio</b><span>mp3quran.net · quranicaudio.com · islamic.network</span></div></div>
-    <div class="li"><div class="t"><b>Version</b><span>As-Saj — étape 1</span></div></div>
+    <div class="li"><div class="t"><b>Version</b><span>As-Saj — v1.1</span></div></div>
   </div>
 </main>
 
@@ -421,13 +477,38 @@ body.player-open #tabs,body.player-open #mini,body.player-open #tabMini,body.pla
   </div>
 </section>
 
+<!-- ===================== PAGE FAVORIS ===================== -->
+<section id="favView" class="page hide-scroll" aria-label="Favoris">
+  <button class="circle-btn press back" id="favBack" aria-label="Retour"><svg class="i" style="transform:rotate(90deg)"><use href="#i-down"/></svg></button>
+  <div class="hero">
+    <div class="bigic"><svg class="i"><use href="#i-starf"/></svg></div>
+    <h2>Favoris</h2>
+    <p>Tes sourates préférées, avec le récitant de ton choix.</p>
+    <div class="btns"><button class="circle-btn press" id="favShuffle" aria-label="Aléatoire"><svg class="i"><use href="#i-shuffle"/></svg></button><button class="btn-play press" id="favPlay"><svg class="i"><use href="#i-play"/></svg>Jouer</button></div>
+  </div>
+  <div class="sec" style="margin-top:22px"><h2 id="favCount">0 sourate</h2></div>
+  <div class="pad"><div class="seg" id="favSeg" style="width:max-content"><button data-m="all" class="on">Tout</button><button data-m="rec">Par récitants</button></div></div>
+  <div class="pad" id="favList" style="margin-top:14px"></div>
+</section>
+
+<!-- ===================== AUDITION ===================== -->
+<section id="aud" aria-label="Audition des récitants">
+  <div class="aud-top"><button class="circle-btn press" data-aud="close" aria-label="Fermer"><svg class="i"><use href="#i-x"/></svg></button><div class="aud-count" id="audCount"></div><div style="width:40px"></div></div>
+  <div class="aud-body" id="audBody"></div>
+  <div class="aud-actions" id="audActions">
+    <button class="aud-btn no press" data-aud="no">👎 Masquer</button>
+    <button class="aud-skip press" data-aud="skip">Passer</button>
+    <button class="aud-btn yes press" data-aud="yes">👍 J'aime</button>
+  </div>
+</section>
+
 <div id="scrim"></div>
 <div id="sheet" class="glass"><div class="sgrab"><div class="grab"></div></div><div id="sheetBody"></div></div>
 <div id="toast" class="glass"></div>
 
 <script>
 const SURAHS=[[1,"Al-Fatihah","الفاتحة","L'Ouverture",7,"fatiha opening"],[2,"Al-Baqarah","البقرة","La Vache",286,"baqara cow"],[3,"Ali 'Imran","آل عمران","La Famille d'Imran",200,"imran"],[4,"An-Nisa","النساء","Les Femmes",176,"nisa women"],[5,"Al-Ma'idah","المائدة","La Table servie",120,"maida table"],[6,"Al-An'am","الأنعام","Les Bestiaux",165,"anam cattle"],[7,"Al-A'raf","الأعراف","Les Murailles",206,"araf heights"],[8,"Al-Anfal","الأنفال","Le Butin",75,"anfal spoils"],[9,"At-Tawbah","التوبة","Le Repentir",129,"tawba repentance"],[10,"Yunus","يونس","Jonas",109,"jonah"],[11,"Hud","هود","Houd",123,"hud"],[12,"Yusuf","يوسف","Joseph",111,"joseph"],[13,"Ar-Ra'd","الرعد","Le Tonnerre",43,"raad thunder"],[14,"Ibrahim","إبراهيم","Abraham",52,"abraham"],[15,"Al-Hijr","الحجر","Al-Hijr",99,"hijr"],[16,"An-Nahl","النحل","Les Abeilles",128,"nahl bee"],[17,"Al-Isra","الإسراء","Le Voyage nocturne",111,"isra night journey"],[18,"Al-Kahf","الكهف","La Caverne",110,"kahf cave"],[19,"Maryam","مريم","Marie",98,"mary"],[20,"Taha","طه","Ta-Ha",135,"ta-ha"],[21,"Al-Anbya","الأنبياء","Les Prophètes",112,"anbiya prophets"],[22,"Al-Hajj","الحج","Le Pèlerinage",78,"hajj pilgrimage"],[23,"Al-Mu'minun","المؤمنون","Les Croyants",118,"muminun believers"],[24,"An-Nur","النور","La Lumière",64,"nur light"],[25,"Al-Furqan","الفرقان","Le Discernement",77,"furqan criterion"],[26,"Ash-Shu'ara","الشعراء","Les Poètes",227,"shuara poets"],[27,"An-Naml","النمل","Les Fourmis",93,"naml ant"],[28,"Al-Qasas","القصص","Le Récit",88,"qasas stories"],[29,"Al-'Ankabut","العنكبوت","L'Araignée",69,"ankabut spider"],[30,"Ar-Rum","الروم","Les Romains",60,"rum romans"],[31,"Luqman","لقمان","Louqman",34,"luqman"],[32,"As-Sajdah","السجدة","La Prosternation",30,"sajda prostration"],[33,"Al-Ahzab","الأحزاب","Les Coalisés",73,"ahzab clans"],[34,"Saba","سبأ","Saba",54,"sheba"],[35,"Fatir","فاطر","Le Créateur",45,"originator"],[36,"Ya-Sin","يس","Ya-Sin",83,"yasin yaseen"],[37,"As-Saffat","الصافات","Les Rangés",182,"saffat ranks"],[38,"Sad","ص","Sad",88,"saad"],[39,"Az-Zumar","الزمر","Les Groupes",75,"zumar troops"],[40,"Ghafir","غافر","Le Pardonneur",85,"forgiver mumin"],[41,"Fussilat","فصلت","Les Versets détaillés",54,"fussilat"],[42,"Ash-Shuraa","الشورى","La Consultation",53,"shura consultation"],[43,"Az-Zukhruf","الزخرف","L'Ornement",89,"zukhruf ornaments"],[44,"Ad-Dukhan","الدخان","La Fumée",59,"dukhan smoke"],[45,"Al-Jathiyah","الجاثية","L'Agenouillée",37,"jathiya crouching"],[46,"Al-Ahqaf","الأحقاف","Al-Ahqaf",35,"ahqaf"],[47,"Muhammad","محمد","Muhammad",38,"muhammad"],[48,"Al-Fath","الفتح","La Victoire éclatante",29,"fath victory"],[49,"Al-Hujurat","الحجرات","Les Appartements",18,"hujurat rooms"],[50,"Qaf","ق","Qaf",45,"qaf"],[51,"Adh-Dhariyat","الذاريات","Qui éparpillent",60,"dhariyat winnowing"],[52,"At-Tur","الطور","Le Mont",49,"tur mount"],[53,"An-Najm","النجم","L'Étoile",62,"najm star"],[54,"Al-Qamar","القمر","La Lune",55,"qamar moon"],[55,"Ar-Rahman","الرحمن","Le Tout Miséricordieux",78,"rahman beneficent"],[56,"Al-Waqi'ah","الواقعة","L'Événement",96,"waqia inevitable"],[57,"Al-Hadid","الحديد","Le Fer",29,"hadid iron"],[58,"Al-Mujadila","المجادلة","La Discussion",22,"mujadila pleading"],[59,"Al-Hashr","الحشر","L'Exode",24,"hashr exile"],[60,"Al-Mumtahanah","الممتحنة","L'Éprouvée",13,"mumtahana examined"],[61,"As-Saf","الصف","Le Rang",14,"saff ranks"],[62,"Al-Jumu'ah","الجمعة","Le Vendredi",11,"jumua friday"],[63,"Al-Munafiqun","المنافقون","Les Hypocrites",11,"munafiqun hypocrites"],[64,"At-Taghabun","التغابن","La Grande Perte",18,"taghabun"],[65,"At-Talaq","الطلاق","Le Divorce",12,"talaq divorce"],[66,"At-Tahrim","التحريم","L'Interdiction",12,"tahrim prohibition"],[67,"Al-Mulk","الملك","La Royauté",30,"mulk sovereignty"],[68,"Al-Qalam","القلم","La Plume",52,"qalam pen"],[69,"Al-Haqqah","الحاقة","Celle qui montre la vérité",52,"haqqa reality"],[70,"Al-Ma'arij","المعارج","Les Voies d'ascension",44,"maarij ascending"],[71,"Nuh","نوح","Noé",28,"noah"],[72,"Al-Jinn","الجن","Les Djinns",28,"jinn"],[73,"Al-Muzzammil","المزمل","L'Enveloppé",20,"muzzammil enshrouded"],[74,"Al-Muddaththir","المدثر","Le Revêtu d'un manteau",56,"muddathir cloaked"],[75,"Al-Qiyamah","القيامة","La Résurrection",40,"qiyama resurrection"],[76,"Al-Insan","الإنسان","L'Homme",31,"insan man"],[77,"Al-Mursalat","المرسلات","Les Envoyés",50,"mursalat emissaries"],[78,"An-Naba","النبأ","La Nouvelle",40,"naba tidings"],[79,"An-Nazi'at","النازعات","Les Anges qui arrachent",46,"naziat"],[80,"'Abasa","عبس","Il s'est renfrogné",42,"abasa frowned"],[81,"At-Takwir","التكوير","L'Obscurcissement",29,"takwir overthrowing"],[82,"Al-Infitar","الإنفطار","La Rupture",19,"infitar cleaving"],[83,"Al-Mutaffifin","المطففين","Les Fraudeurs",36,"mutaffifin defrauding"],[84,"Al-Inshiqaq","الإنشقاق","La Déchirure",25,"inshiqaq splitting"],[85,"Al-Buruj","البروج","Les Constellations",22,"buruj constellations"],[86,"At-Tariq","الطارق","L'Astre nocturne",17,"tariq nightcomer"],[87,"Al-A'la","الأعلى","Le Très-Haut",19,"ala most high"],[88,"Al-Ghashiyah","الغاشية","L'Enveloppante",26,"ghashiya overwhelming"],[89,"Al-Fajr","الفجر","L'Aube",30,"fajr dawn"],[90,"Al-Balad","البلد","La Cité",20,"balad city"],[91,"Ash-Shams","الشمس","Le Soleil",15,"shams sun"],[92,"Al-Layl","الليل","La Nuit",21,"layl night"],[93,"Ad-Duhaa","الضحى","Le Jour montant",11,"duha morning"],[94,"Ash-Sharh","الشرح","Le Réconfort",8,"sharh inshirah relief"],[95,"At-Tin","التين","Le Figuier",8,"tin fig"],[96,"Al-'Alaq","العلق","L'Adhérence",19,"alaq clot"],[97,"Al-Qadr","القدر","La Destinée",5,"qadr power"],[98,"Al-Bayyinah","البينة","La Preuve",8,"bayyina evidence"],[99,"Az-Zalzalah","الزلزلة","La Secousse",8,"zalzala earthquake"],[100,"Al-'Adiyat","العاديات","Les Coursiers",11,"adiyat coursers"],[101,"Al-Qari'ah","القارعة","Le Fracas",11,"qaria calamity"],[102,"At-Takathur","التكاثر","La Course aux richesses",8,"takathur rivalry"],[103,"Al-'Asr","العصر","Le Temps",3,"asr time"],[104,"Al-Humazah","الهمزة","Les Calomniateurs",9,"humaza traducer"],[105,"Al-Fil","الفيل","L'Éléphant",5,"fil elephant"],[106,"Quraysh","قريش","Quraych",4,"quraish"],[107,"Al-Ma'un","الماعون","L'Ustensile",7,"maun small kindnesses"],[108,"Al-Kawthar","الكوثر","L'Abondance",3,"kawthar abundance"],[109,"Al-Kafirun","الكافرون","Les Infidèles",6,"kafirun disbelievers"],[110,"An-Nasr","النصر","Le Secours",3,"nasr divine support"],[111,"Al-Masad","المسد","Les Fibres",5,"masad lahab palm fiber"],[112,"Al-Ikhlas","الإخلاص","Le Monothéisme pur",4,"ikhlas sincerity"],[113,"Al-Falaq","الفلق","L'Aube naissante",5,"falaq daybreak"],[114,"An-Nas","الناس","Les Hommes",6,"nas mankind"]];
-const RECITERS=[{"id":"afs","name":"Mishary Alafasy","ar":"مشاري راشد العفاسي","mp3":"https://server8.mp3quran.net/afs/","qa":"mishaari_raashid_al_3afaasee/","isl":"ar.alafasy"},{"id":"basit","name":"Abdul Basit Abdul Samad","ar":"عبد الباسط عبد الصمد","mp3":"https://server7.mp3quran.net/basit/","qa":"abdul_basit_murattal/","isl":"ar.abdulsamad"},{"id":"husr","name":"Mahmoud Khalil Al-Husary","ar":"محمود خليل الحصري","mp3":"https://server13.mp3quran.net/husr/","qa":"mahmood_khaleel_al-husaree/","isl":"ar.husary"},{"id":"minsh","name":"Mohamed Siddiq Al-Minshawi","ar":"محمد صديق المنشاوي","mp3":"https://server10.mp3quran.net/minsh/","qa":"muhammad_siddeeq_al-minshaawee/","isl":null},{"id":"sds","name":"Abdul Rahman As-Sudais","ar":"عبد الرحمن السديس","mp3":"https://server11.mp3quran.net/sds/","qa":"abdurrahmaan_as-sudays/","isl":"ar.abdurrahmaansudais"},{"id":"shur","name":"Saoud Ash-Shuraim","ar":"سعود الشريم","mp3":"https://server7.mp3quran.net/shur/","qa":"sa3ood_al-shuraym/","isl":"ar.saoodshuraym"},{"id":"maher","name":"Maher Al-Muaiqly","ar":"ماهر المعيقلي","mp3":"https://server12.mp3quran.net/maher/","qa":"maher_almu3aiqly/year1424-1425/","isl":"ar.mahermuaiqly"},{"id":"s_gmd","name":"Saad Al-Ghamdi","ar":"سعد الغامدي","mp3":"https://server7.mp3quran.net/s_gmd/","qa":"sa3d_al-ghaamidi/complete/","isl":null},{"id":"yasser","name":"Yasser Al-Dosari","ar":"ياسر الدوسري","mp3":"https://server11.mp3quran.net/yasser/","qa":"yasser_ad-dussary/","isl":null},{"id":"shatri","name":"Abu Bakr Ash-Shatri","ar":"أبو بكر الشاطري","mp3":"https://server11.mp3quran.net/shatri/","qa":"abu_bakr_ash-shaatree/","isl":"ar.shaatree"},{"id":"ajm","name":"Ahmed Al-Ajmi","ar":"أحمد بن علي العجمي","mp3":"https://server10.mp3quran.net/ajm/","qa":"ahmed_ibn_3ali_al-3ajamy/","isl":"ar.ahmedajamy"},{"id":"qtm","name":"Nasser Al-Qatami","ar":"ناصر القطامي","mp3":"https://server6.mp3quran.net/qtm/","qa":"nasser_bin_ali_alqatami/","isl":null},{"id":"abkr","name":"Idriss Abkar","ar":"إدريس أبكر","mp3":"https://server6.mp3quran.net/abkr/","qa":"idrees_abkar/","isl":null},{"id":"balilah","name":"Bandar Baleela","ar":"بندر بليلة","mp3":"https://server6.mp3quran.net/balilah/","qa":"bandar_baleela/","isl":null},{"id":"jhn","name":"Abdullah Al-Juhany","ar":"عبد الله الجهني","mp3":"https://server13.mp3quran.net/jhn/","qa":"abdullaah_3awwaad_al-juhaynee/","isl":null},{"id":"frs_a","name":"Fares Abbad","ar":"فارس عباد","mp3":"https://server8.mp3quran.net/frs_a/","qa":"fares/","isl":null},{"id":"kurdi","name":"Raad Al-Kurdi","ar":"رعد محمد الكردي","mp3":"https://server6.mp3quran.net/kurdi/","qa":"raad_mohammad_al_kurdi/mp3/","isl":null},{"id":"hani","name":"Hani Ar-Rifai","ar":"هاني الرفاعي","mp3":"https://server8.mp3quran.net/hani/","qa":"rifai/","isl":"ar.hanirifai"},{"id":"ayyub","name":"Muhammad Ayyub","ar":"محمد أيوب","mp3":"https://server8.mp3quran.net/ayyub/","qa":"muhammad_ayyoob/","isl":"ar.muhammadayyoub"}];
+const RECITERS=[{"id":"afs","name":"Mishary Alafasy","ar":"مشاري راشد العفاسي","mp3":"https://server8.mp3quran.net/afs/","qa":"mishaari_raashid_al_3afaasee/","isl":"ar.alafasy"},{"id":"basit","name":"Abdul Basit Abdul Samad","ar":"عبد الباسط عبد الصمد","mp3":"https://server7.mp3quran.net/basit/","qa":"abdul_basit_murattal/","isl":"ar.abdulsamad"},{"id":"husr","name":"Mahmoud Khalil Al-Husary","ar":"محمود خليل الحصري","mp3":"https://server13.mp3quran.net/husr/","qa":"mahmood_khaleel_al-husaree/","isl":"ar.husary"},{"id":"minsh","name":"Mohamed Siddiq Al-Minshawi","ar":"محمد صديق المنشاوي","mp3":"https://server10.mp3quran.net/minsh/","qa":"muhammad_siddeeq_al-minshaawee/","isl":null},{"id":"sds","name":"Abdul Rahman As-Sudais","ar":"عبد الرحمن السديس","mp3":"https://server11.mp3quran.net/sds/","qa":"abdurrahmaan_as-sudays/","isl":"ar.abdurrahmaansudais"},{"id":"shur","name":"Saoud Ash-Shuraim","ar":"سعود الشريم","mp3":"https://server7.mp3quran.net/shur/","qa":"sa3ood_al-shuraym/","isl":"ar.saoodshuraym"},{"id":"maher","name":"Maher Al-Muaiqly","ar":"ماهر المعيقلي","mp3":"https://server12.mp3quran.net/maher/","qa":"maher_almu3aiqly/year1424-1425/","isl":"ar.mahermuaiqly"},{"id":"s_gmd","name":"Saad Al-Ghamdi","ar":"سعد الغامدي","mp3":"https://server7.mp3quran.net/s_gmd/","qa":"sa3d_al-ghaamidi/complete/","isl":null},{"id":"yasser","name":"Yasser Al-Dosari","ar":"ياسر الدوسري","mp3":"https://server11.mp3quran.net/yasser/","qa":"yasser_ad-dussary/","isl":null},{"id":"shatri","name":"Abu Bakr Ash-Shatri","ar":"أبو بكر الشاطري","mp3":"https://server11.mp3quran.net/shatri/","qa":"abu_bakr_ash-shaatree/","isl":"ar.shaatree"},{"id":"ajm","name":"Ahmed Al-Ajmi","ar":"أحمد بن علي العجمي","mp3":"https://server10.mp3quran.net/ajm/","qa":"ahmed_ibn_3ali_al-3ajamy/","isl":"ar.ahmedajamy"},{"id":"qtm","name":"Nasser Al-Qatami","ar":"ناصر القطامي","mp3":"https://server6.mp3quran.net/qtm/","qa":"nasser_bin_ali_alqatami/","isl":null},{"id":"abkr","name":"Idriss Abkar","ar":"إدريس أبكر","mp3":"https://server6.mp3quran.net/abkr/","qa":"idrees_abkar/","isl":null},{"id":"balilah","name":"Bandar Baleela","ar":"بندر بليلة","mp3":"https://server6.mp3quran.net/balilah/","qa":"bandar_baleela/","isl":null},{"id":"jhn","name":"Abdullah Al-Juhany","ar":"عبد الله الجهني","mp3":"https://server13.mp3quran.net/jhn/","qa":"abdullaah_3awwaad_al-juhaynee/","isl":null},{"id":"frs_a","name":"Fares Abbad","ar":"فارس عباد","mp3":"https://server8.mp3quran.net/frs_a/","qa":"fares/","isl":null},{"id":"kurdi","name":"Raad Al-Kurdi","ar":"رعد محمد الكردي","mp3":"https://server6.mp3quran.net/kurdi/","qa":"raad_mohammad_al_kurdi/mp3/","isl":null},{"id":"hani","name":"Hani Ar-Rifai","ar":"هاني الرفاعي","mp3":"https://server8.mp3quran.net/hani/","qa":"rifai/","isl":"ar.hanirifai"},{"id":"ayyub","name":"Muhammad Ayyub","ar":"محمد أيوب","mp3":"https://server8.mp3quran.net/ayyub/","qa":"muhammad_ayyoob/","isl":"ar.muhammadayyoub"},{"id":"mansor","name":"Mansour Al-Salimi","ar":"منصور السالمي","mp3":"https://server14.mp3quran.net/mansor/","qa":null,"isl":null},{"id":"lhdan","name":"Muhammad Al-Luhaidan","ar":"محمد اللحيدان","mp3":"https://server8.mp3quran.net/lhdan/","qa":"muhammad_alhaidan/","isl":null},{"id":"asim","name":"Asim Al-Luhaidan","ar":"عاصم اللحيدان","mp3":"https://server7.mp3quran.net/asim/Rewayat-Hafs-A-n-Assem/","qa":null,"isl":null},{"id":"islam","name":"Islam Sobhi","ar":"إسلام صبحي","mp3":"https://server14.mp3quran.net/islam/Rewayat-Hafs-A-n-Assem/","qa":null,"isl":null,"only":[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,38,41,42,43,44,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114]}];
 </script>
 <script>
 "use strict";
@@ -440,7 +521,7 @@ const IN_FRAME = (() => { try { return window.self !== window.top; } catch (e) {
 if (IN_FRAME) document.documentElement.classList.add("inframe");
 
 const S = Object.assign({
-  rec: "afs", n: 1, t: 0, speed: 1, favs: [], autoNext: true, repeat: false, goal: 15, stats: {}, srv: null
+  rec: "afs", n: 1, t: 0, speed: 1, favs: [], fav2: [], pin: [], hid: [], v: 0, autoNext: true, repeat: false, goal: 15, stats: {}, srv: null
 }, (() => { try { return JSON.parse(localStorage.getItem(KEY) || localStorage.getItem("tilawa.v1")) || {}; } catch (e) { return {}; } })());
 let saveTimer = 0;
 function save(now) {
@@ -451,6 +532,25 @@ function save(now) {
 const recById = id => RECITERS.find(r => r.id === id) || RECITERS[0];
 if (!RECITERS.some(r => r.id === S.rec)) S.rec = "afs";
 if (!(S.n >= 1 && S.n <= 114)) S.n = 1;
+let AUD = null, PL = null;                          // audition en cours / liste de lecture en cours
+let favOpen = false, favMode = "all", qRec = null;
+const recGet = id => RECITERS.find(r => r.id === id);
+if ((S.v || 0) < 2) {                               // migration : favoris par sourate -> favoris récitant + sourate
+  S.fav2 = (S.favs || []).map(n => S.rec + ":" + n);
+  if (!S.fav2.includes("islam:88")) S.fav2.push("islam:88");   // Al-Ghashiyah par Islam Sobhi (favori Quranify)
+  S.pin = ["mansor", "asim", "lhdan"];                          // récitants favoris d'Ilian disponibles
+  S.v = 2; delete S.favs; save(true);
+}
+S.pin = S.pin.filter(id => recGet(id)); S.hid = S.hid.filter(id => recGet(id));
+S.fav2 = S.fav2.filter(k => { const [r, n] = k.split(":"); return recGet(r) && +n >= 1 && +n <= 114; });
+const isHidden = id => S.hid.includes(id), isPinned = id => S.pin.includes(id);
+const avail = (rec, n) => !rec.only || rec.only.includes(n);        // sourate disponible pour ce récitant ?
+const visibleRecs = () => RECITERS.filter(r => !isHidden(r.id));
+const pinnedRecs = () => S.pin.map(recGet).filter(r => r && !isHidden(r.id));
+const restRecs = () => visibleRecs().filter(r => !isPinned(r.id));
+const favKey = (rec, n) => rec + ":" + n;
+const isFav = (rec, n) => S.fav2.includes(favKey(rec, n));
+const favItems = () => S.fav2.map(k => { const [r, n] = k.split(":"); return { rec: r, n: +n, k }; });
 const pad3 = n => String(n).padStart(3, "0");
 const fmt = s => { if (!isFinite(s) || s < 0) s = 0; s = Math.floor(s); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60; return (h ? h + ":" + String(m).padStart(2, "0") : m) + ":" + String(x).padStart(2, "0"); };
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -487,13 +587,17 @@ function sources(rec, n) {
 function setRate() { audio.playbackRate = S.speed; audio.defaultPlaybackRate = S.speed; try { audio.preservesPitch = true; audio.webkitPreservesPitch = true; } catch (e) {} }
 
 /* charge une sourate ; doit être appelé pendant un toucher pour que play() soit autorisé */
-function load(n, recId, startAt = 0, autoplay = true) {
-  S.n = n; S.rec = recId || S.rec; S.t = startAt; save();
-  srcList = sources(recById(S.rec), n); srcIdx = 0; pendingSeek = startAt; loaded = true;
+function load(n, recId, startAt = 0, autoplay = true, keepPL = false) {
+  const rec = recById(recId || S.rec);
+  if (!avail(rec, n)) { toast(`${sur(n)[1]} n'est pas disponible pour ${rec.name}`, 3200); return false; }
+  if (!keepPL) PL = null;
+  S.n = n; S.rec = rec.id; S.t = startAt; save();
+  srcList = sources(rec, n); srcIdx = 0; pendingSeek = startAt; loaded = true;
   audio.src = srcList[0];
   setRate();
   if (autoplay) play();
   renderNow(); updateMediaSession();
+  return true;
 }
 function play() {
   if (!loaded) { load(S.n, S.rec, S.t, true); return; }
@@ -516,6 +620,7 @@ audio.addEventListener("error", () => {
     audio.src = srcList[srcIdx]; setRate();
     audio.play().catch(() => {});
   } else {
+    if (AUD) { audFail(); return; }
     /* plus aucune source : on arrête proprement, on garde la position,
        et le prochain ▶ relancera toute la chaîne (utile si le réseau revient) */
     const keep = pendingSeek || S.t;
@@ -530,20 +635,22 @@ audio.addEventListener("loadedmetadata", () => {
   if (pendingSeek > 0 && isFinite(audio.duration) && pendingSeek < audio.duration - 2) { try { audio.currentTime = pendingSeek; } catch (e) {} }
   pendingSeek = 0; setRate(); updatePosition();
 });
-audio.addEventListener("playing", () => { setLoading(false); setRate(); renderPlayState(); startLoop(); lastTick = performance.now(); });
+audio.addEventListener("playing", () => { if (AUD) { audLoading(false); return; } setLoading(false); setRate(); renderPlayState(); startLoop(); lastTick = performance.now(); });
 audio.addEventListener("play", renderPlayState);
-audio.addEventListener("pause", () => { setLoading(false); renderPlayState(); flushListen(); S.t = audio.currentTime || S.t; save(true); });
-audio.addEventListener("waiting", () => { setLoading(true); lastTick = 0; });
+audio.addEventListener("pause", () => { if (AUD) { audLoading(false); return; } if (!loaded) return; setLoading(false); renderPlayState(); flushListen(); S.t = audio.currentTime || S.t; save(true); });
+audio.addEventListener("waiting", () => { if (AUD) { audLoading(true); return; } if (!loaded) return; setLoading(true); lastTick = 0; });
 audio.addEventListener("canplay", () => { if (audio.paused) setLoading(false); });
 audio.addEventListener("ratechange", () => { if (audio.playbackRate !== S.speed && !audio.paused) setRate(); });
 audio.addEventListener("ended", () => {
+  if (AUD) { audEnded(); return; }
   flushListen();
   if (S.repeat) { audio.currentTime = 0; audio.play().catch(() => {}); return; }
-  if (S.autoNext && S.n < 114) load(S.n + 1, S.rec, 0, true);
-  else { S.t = 0; save(true); renderPlayState(); }
+  if ((PL || S.autoNext) && goNext()) return;
+  S.t = 0; save(true); renderPlayState();
 });
 let posSaveAt = 0;
 audio.addEventListener("timeupdate", () => {
+  if (AUD) { audTick(); return; }
   tickListen();
   const now = Date.now();
   if (now - posSaveAt > 5000 && audio.currentTime > 0) { posSaveAt = now; S.t = audio.currentTime; save(); updatePosition(); }
@@ -587,8 +694,19 @@ if ("mediaSession" in navigator) {
   h("nexttrack", () => next());
   h("seekto", d => { if (d && isFinite(d.seekTime)) { audio.currentTime = d.seekTime; updatePosition(); } });
 }
-function next() { if (S.n < 114) load(S.n + 1, S.rec, 0, true); }
-function prev() { if (loaded && audio.currentTime > 5) { audio.currentTime = 0; return; } if (S.n > 1) load(S.n - 1, S.rec, 0, true); }
+/* sourate suivante : dans la liste de lecture (Favoris) si elle est active, sinon la suivante disponible pour ce récitant */
+function goNext() {
+  if (PL) { if (PL.i < PL.items.length - 1) { PL.i++; const it = PL.items[PL.i]; return load(it.n, it.rec, 0, true, true); } return false; }
+  const rec = recById(S.rec); let k = S.n + 1; while (k <= 114 && !avail(rec, k)) k++;
+  return k <= 114 ? load(k, S.rec, 0, true) : false;
+}
+function next() { goNext(); }
+function prev() {
+  if (loaded && audio.currentTime > 5) { audio.currentTime = 0; return; }
+  if (PL) { if (PL.i > 0) { PL.i--; const it = PL.items[PL.i]; load(it.n, it.rec, 0, true, true); } else if (loaded) audio.currentTime = 0; return; }
+  const rec = recById(S.rec); let k = S.n - 1; while (k >= 1 && !avail(rec, k)) k--;
+  if (k >= 1) load(k, S.rec, 0, true);
+}
 
 /* --- mise à jour automatique des serveurs (si mp3quran les a déplacés) --- */
 async function refreshServers() {
@@ -640,15 +758,15 @@ function renderNow() {
   $("#pS").textContent = r.name;
   $("#artbox").style.background = grad(r.name);
   $("#artbox").innerHTML = `<div class="ar">${s[2]}</div><small>Sourate ${s[0]} · ${esc(s[3])}</small>`;
-  const fav = S.favs.includes(S.n);
+  const fav = isFav(S.rec, S.n);
   $("#pFav").classList.toggle("on", fav);
   $("#pFav use").setAttribute("href", fav ? "#i-starf" : "#i-star");
   $("#pSpeed").textContent = String(S.speed).replace(".", ",") + "×";
   $("#qRepeat").classList.toggle("on", S.repeat);
   $("#pRep2").classList.toggle("on", S.repeat);
-  markQueue();
+  if (qRec !== S.rec) renderQueue($("#qq").value); else markQueue();
   renderRecent();
-  document.querySelectorAll(".rc").forEach(el => el.classList.toggle("on", el.dataset.rec === S.rec));
+  markRc();
   if (!loaded) { $("#tCur").textContent = fmt(S.t); $("#tRem").textContent = "-:--"; $("#fill").style.transform = "scaleX(0)"; }
 }
 function renderRecent() {
@@ -669,15 +787,60 @@ const PLAYLISTS = [
 function tileHTML(p, cls = "") { return `<button class="tile press ${cls}" data-pl="${esc(p.name)}" style="background:${p.g}">${p.ic ? `<svg class="i ic"><use href="${p.ic}"/></svg>` : ""}<span style="position:relative">${esc(p.name)}</span></button>`; }
 function rcHTML(r) { return `<button class="rc press" data-rec="${r.id}">${avatar(r, 86)}<div class="nm">${esc(r.name)}</div></button>`; }
 function renderHome() {
-  $("#homeReciters").innerHTML = RECITERS.slice(0, 12).map(rcHTML).join("");
-  $("#allReciters").innerHTML = RECITERS.map(rcHTML).join("");
+  renderReciters();
   $("#homePlaylists").innerHTML = PLAYLISTS.map(p => tileHTML(p)).join("");
   $("#allPlaylists").innerHTML = PLAYLISTS.map(p => tileHTML(p, "big")).join("");
   renderFavs(); renderStats(); renderNow();
 }
+function renderReciters() {
+  const pin = pinnedRecs(), rest = restRecs();
+  $("#homeRecTitle").textContent = pin.length ? "Vos récitants" : "Récitants";
+  $("#homeReciters").innerHTML = (pin.length ? pin : rest).slice(0, 14).map(rcHTML).join("");
+  $("#recPinnedWrap").hidden = !pin.length;
+  $("#recPinned").innerHTML = pin.map(rcHTML).join("");
+  $("#recAllTitle").textContent = pin.length ? "Tous les récitants" : "Récitants";
+  $("#allReciters").innerHTML = rest.map(rcHTML).join("");
+  markRc();
+}
+function markRc() { document.querySelectorAll(".rc").forEach(el => el.classList.toggle("on", el.dataset.rec === S.rec)); }
 function renderFavs() {
-  $("#favWrap").hidden = !S.favs.length;
-  $("#homeFavs").innerHTML = S.favs.map(n => { const s = sur(n); return `<button class="chip press" data-n="${n}"><div class="n">${n}</div><div><b>${esc(s[1])}</b><span>${esc(s[3])}</span></div></button>`; }).join("");
+  const items = favItems();
+  $("#favWrap").hidden = !items.length;
+  $("#homeFavs").innerHTML = items.map(it => { const s = sur(it.n), r = recGet(it.rec); return `<button class="chip press" data-fav="${it.k}"><div class="n">${it.n}</div><div><b>${esc(s[1])}</b><span>${esc(r.name)}</span></div></button>`; }).join("");
+  if (favOpen) renderFavPage();
+}
+/* --- page Favoris --- */
+function favRowHTML(it) {
+  const s = sur(it.n), r = recGet(it.rec);
+  return `<div class="li favrow" role="button" data-fav="${it.k}"><div class="n">${it.n}</div><div class="t"><b>${esc(s[1])} <span class="ar">(${s[2]})</span></b><span>${esc(r.name)}</span></div><button class="unfav" data-unfav="${it.k}" aria-label="Retirer des favoris"><svg class="i"><use href="#i-starf"/></svg></button></div>`;
+}
+function favOrder() {                                   // ordre affiché = ordre de « Jouer »
+  const items = favItems();
+  if (favMode !== "rec") return items;
+  const out = []; for (const r of RECITERS) for (const it of items) if (it.rec === r.id) out.push(it);
+  return out;
+}
+function renderFavPage() {
+  const items = favOrder();
+  $("#favCount").textContent = items.length + (items.length > 1 ? " sourates" : " sourate");
+  document.querySelectorAll("#favSeg button").forEach(b => b.classList.toggle("on", b.dataset.m === favMode));
+  if (!items.length) { $("#favList").innerHTML = `<div class="empty">Aucun favori pour l'instant.<br>Touche l'étoile ★ dans le lecteur pour garder la sourate et le récitant en cours.</div>`; return; }
+  if (favMode === "rec") {
+    let h = "", cur = null;
+    for (const it of items) {
+      if (it.rec !== cur) { if (cur !== null) h += "</div>"; cur = it.rec; h += `<div class="glabel" style="margin:18px 6px 7px">${esc(recGet(cur).name)}</div><div class="list" style="margin:0">`; }
+      h += favRowHTML(it);
+    }
+    $("#favList").innerHTML = h + "</div>";
+  } else $("#favList").innerHTML = `<div class="list" style="margin:0">${items.map(favRowHTML).join("")}</div>`;
+}
+function openFav(on) { favOpen = on; $("#favView").classList.toggle("open", on); if (on) { renderFavPage(); $("#favView").scrollTop = 0; } }
+function playFavs(items, idx, shuffle) {
+  if (!items.length) { toast("Aucun favori à jouer"); return; }
+  const list = items.slice();
+  if (shuffle) { for (let i = list.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [list[i], list[j]] = [list[j], list[i]]; } idx = 0; }
+  const it = list[Math.max(0, idx)];
+  if (load(it.n, it.rec, 0, true, true)) PL = { items: list, i: Math.max(0, idx) };
 }
 
 /* --- statistiques --- */
@@ -712,11 +875,11 @@ function renderStats() {
 }
 
 /* --- liste des sourates (feuille du lecteur) --- */
-function qiHTML(s) { return `<button class="qi" data-n="${s[0]}"><div class="n">${s[0]}</div><div class="t"><b>${esc(s[1])} <span class="ar">(${s[2]})</span></b><span>${esc(s[3])} · ${s[4]} versets</span></div><span class="pl"><svg class="i"><use href="#i-play"/></svg></span></button>`; }
+function qiHTML(s, rec) { const na = !avail(rec, s[0]); return `<button class="qi${na ? " na" : ""}" data-n="${s[0]}"><div class="n">${s[0]}</div><div class="t"><b>${esc(s[1])} <span class="ar">(${s[2]})</span></b><span>${na ? "Non disponible pour ce récitant" : esc(s[3]) + " · " + s[4] + " versets"}</span></div><span class="pl"><svg class="i"><use href="#i-play"/></svg></span></button>`; }
 function renderQueue(filter = "") {
-  const f = norm(filter);
+  const f = norm(filter), rec = recById(S.rec); qRec = S.rec;
   const list = f ? SURAHS.filter(s => matchSurah(s, f)) : SURAHS;
-  $("#qlist").innerHTML = list.length ? list.map(qiHTML).join("") : `<div class="empty">Aucune sourate trouvée</div>`;
+  $("#qlist").innerHTML = list.length ? list.map(s => qiHTML(s, rec)).join("") : `<div class="empty">Aucune sourate trouvée</div>`;
   markQueue();
 }
 function markQueue() { const old = $("#qlist .qi.cur"); if (old) old.classList.remove("cur"); const el = $(`#qlist .qi[data-n="${S.n}"]`); if (el) el.classList.add("cur"); }
@@ -734,7 +897,7 @@ function renderSearch() {
   const f = norm($("#q").value);
   if (!f) { $("#results").innerHTML = `<div class="glabel">Toutes les sourates</div><div class="list">${SURAHS.map(liHTML).join("")}</div>`; return; }
   const ss = SURAHS.filter(s => matchSurah(s, f));
-  const rr = RECITERS.filter(r => norm(r.name).includes(f) || r.ar.includes(f));
+  const rr = visibleRecs().filter(r => norm(r.name).includes(f) || r.ar.includes(f));
   let h = "";
   if (rr.length) h += `<div class="glabel">Récitants</div><div class="list">${rr.map(r => `<button class="li" data-rec="${r.id}">${avatar(r, 38)}<div class="t"><b>${esc(r.name)}</b><span class="ar" style="text-align:left">${r.ar}</span></div></button>`).join("")}</div>`;
   if (ss.length) h += `<div class="glabel">Sourates</div><div class="list">${ss.map(liHTML).join("")}</div>`;
@@ -744,6 +907,7 @@ function liHTML(s) { return `<button class="li" data-n="${s[0]}"><div class="n">
 
 /* --- onglets --- */
 function go(i) {
+  if (favOpen) openFav(false);
   i = +i; if (i === curTab) { views[i].scrollTo({ top: 0, behavior: "smooth" }); setCollapsed(false); return; }
   views[curTab].classList.remove("active"); views[i].classList.add("active"); curTab = i;
   document.querySelectorAll(".tab").forEach((t, k) => t.classList.toggle("on", k === i));
@@ -843,14 +1007,16 @@ $("#scrim").addEventListener("click", closeSheet);
   });
 })();
 function reciterPicker() {
-  openSheet(`<div class="sh-title">Choisir un récitant</div>` + RECITERS.map(r => `<button class="act" data-a="${r.id}">${avatar(r, 40)}<span>${esc(r.name)}<small class="ar" style="text-align:left">${r.ar}</small></span>${r.id === S.rec ? '<svg class="i ck"><use href="#i-check"/></svg>' : ""}</button>`).join(""),
+  openSheet(`<div class="sh-title">Choisir un récitant</div>` + [...pinnedRecs(), ...restRecs()].map(r => `<button class="act" data-a="${r.id}">${avatar(r, 40)}<span>${isPinned(r.id) ? "★ " : ""}${esc(r.name)}<small class="ar" style="text-align:left">${r.ar}</small></span>${r.id === S.rec ? '<svg class="i ck"><use href="#i-check"/></svg>' : ""}</button>`).join(""),
     id => { closeSheet(); pickReciter(id); });
 }
 function pickReciter(id, openP) {
   if (id === S.rec && loaded) { if (openP) openPlayer(true); return; }
-  const wasPlaying = loaded && !audio.paused;
-  load(S.n, id, 0, wasPlaying || !!openP);
-  toast("Récitant : " + recById(id).name);
+  const rec = recById(id), wasPlaying = loaded && !audio.paused;
+  let n = S.n, swapped = false;
+  if (!avail(rec, n)) { const alt = rec.only.find(x => x > n) || rec.only[0]; toast(`${sur(n)[1]} n'est pas disponible pour ${rec.name} : on lance ${sur(alt)[1]}`, 3600); n = alt; swapped = true; }
+  if (!load(n, id, 0, wasPlaying || !!openP)) return;
+  if (!swapped) toast("Récitant : " + rec.name);
   if (openP) { openPlayer(true); openQueue(true); }
 }
 function confirmSheet(text, okLabel, cb) {
@@ -864,9 +1030,11 @@ function confirmSheet(text, okLabel, cb) {
 document.addEventListener("click", e => {
   const t = e.target;
   const goEl = t.closest("[data-go]"); if (goEl) { go(goEl.dataset.go); return; }
+  const uf = t.closest("[data-unfav]"); if (uf) { e.stopPropagation(); const k = uf.dataset.unfav; S.fav2 = S.fav2.filter(x => x !== k); save(); renderFavs(); renderNow(); toast("Retiré des favoris"); return; }
+  const fv = t.closest("[data-fav]"); if (fv) { const items = fv.closest("#favList") ? favOrder() : favItems(); playFavs(items, items.findIndex(x => x.k === fv.dataset.fav)); return; }
   if (t.closest("#resume")) { e.stopPropagation(); if (loaded) togglePlay(); else load(S.n, S.rec, S.t, true); return; }
   if (t.closest("#recent")) { if (!loaded) load(S.n, S.rec, S.t, true); openPlayer(true); return; }
-  const pl = t.closest("[data-pl]"); if (pl) { pl.dataset.pl === "Favoris" && S.favs.length ? (openPlayer(true), openQueue(true), $("#qq").value = "", renderQueue()) : soon("Les playlists"); return; }
+  const pl = t.closest("[data-pl]"); if (pl) { pl.dataset.pl === "Favoris" ? openFav(true) : soon("Les playlists"); return; }
   const rc = t.closest("[data-rec]"); if (rc && !t.closest("#sheet")) { pickReciter(rc.dataset.rec, true); return; }
   const n = t.closest("[data-n]");
   if (n && !t.closest("#sheet")) { const num = +n.dataset.n; if (num === S.n && loaded) { if (audio.paused) play(); } else load(num, S.rec, 0, true); if (!t.closest("#qlist")) openPlayer(true); return; }
@@ -888,9 +1056,9 @@ $("#pSpeed").addEventListener("click", () => { const v = [1, 1.25, 1.5, 0.75]; S
 const toggleRepeat = () => { S.repeat = !S.repeat; save(); renderNow(); toast(S.repeat ? "Répétition de la sourate activée" : "Répétition désactivée"); };
 $("#qRepeat").addEventListener("click", toggleRepeat);
 $("#pRep2").addEventListener("click", toggleRepeat);
-$("#qShuffle").addEventListener("click", () => load(1 + Math.floor(Math.random() * 114), S.rec, 0, true));
+$("#qShuffle").addEventListener("click", () => { const rec = recById(S.rec), ok = SURAHS.map(x => x[0]).filter(n => avail(rec, n)); load(ok[Math.floor(Math.random() * ok.length)], S.rec, 0, true); });
 $("#pFav").addEventListener("click", () => {
-  const i = S.favs.indexOf(S.n); i >= 0 ? S.favs.splice(i, 1) : S.favs.push(S.n); save(); renderNow(); renderFavs();
+  const k = favKey(S.rec, S.n), i = S.fav2.indexOf(k); i >= 0 ? S.fav2.splice(i, 1) : S.fav2.push(k); save(); renderNow(); renderFavs();
   toast(i >= 0 ? "Retiré des favoris" : "Ajouté aux favoris ★");
 });
 $("#pShare").addEventListener("click", async () => {
@@ -918,6 +1086,89 @@ function renderSettings() {
   $("#segGoal").innerHTML = [10, 15, 30, 60].map(g => `<button data-g="${g}" class="${S.goal === g ? "on" : ""}">${g}</button>`).join("");
 }
 document.addEventListener("keydown", e => { if (e.target.tagName === "INPUT") return; if (e.code === "Space") { e.preventDefault(); togglePlay(); } if (e.key === "Escape") { closeSheet(); openPlayer(false); } });
+
+/* =========================================================
+   4b. RÉCITANTS : audition, épingler, masquer
+   ========================================================= */
+const AUD_N = 55, AUD_SEC = 30;                      // passage d'écoute : Ar-Rahman, 30 secondes
+function audLoading(on) { $("#aud").classList.toggle("loading", !!on); }
+function openAudition() {
+  const list = RECITERS.filter(r => !isHidden(r.id) && !isPinned(r.id));
+  if (!list.length) { toast("Aucun récitant à trier"); return; }
+  if (loaded) { S.t = audio.currentTime || S.t; save(true); audio.pause(); }       // on garde la lecture en cours
+  AUD = { list, i: 0, liked: 0, hidden: 0, done: false };
+  $("#aud").classList.add("open");
+  audShow();
+}
+function audShow() {
+  const a = AUD; if (!a) return;
+  if (a.i >= a.list.length) { audDone(); return; }
+  const r = a.list[a.i], n = r.only ? (r.only.includes(AUD_N) ? AUD_N : r.only[0]) : AUD_N;
+  $("#audCount").textContent = (a.i + 1) + " / " + a.list.length;
+  $("#audBody").innerHTML = `${avatar(r, 150)}<div class="aud-name">${esc(r.name)}</div><div class="aud-ar ar">${r.ar}</div>
+    <div class="aud-bar"><i id="audFill"></i></div><div class="aud-hint" id="audHint">Passage : ${esc(sur(n)[1])}</div>
+    <button class="pill press" data-aud="replay" style="margin-top:14px">↺ Réécouter</button>`;
+  $("#audActions").hidden = false;
+  srcList = sources(r, n); srcIdx = 0; pendingSeek = 0; loaded = true;
+  audLoading(true);
+  audio.src = srcList[0]; setRate();
+  const p = audio.play();
+  if (p && p.catch) p.catch(err => { audLoading(false); if (err && err.name === "NotAllowedError") { const h = $("#audHint"); if (h) h.textContent = "Touche « Réécouter » pour lancer le son"; } });
+}
+function audTick() {
+  const c = audio.currentTime, f = $("#audFill");
+  if (f) f.style.transform = `scaleX(${Math.min(1, c / AUD_SEC)})`;
+  if (c >= AUD_SEC) { audio.pause(); audEnded(); }
+}
+function audEnded() { const h = $("#audHint"); if (h) h.textContent = "Extrait terminé : garde-le ou masque-le"; audLoading(false); }
+function audFail() { audLoading(false); const h = $("#audHint"); if (h) h.textContent = IN_FRAME ? "Aperçu : le son marche dans la version installée" : "Audio indisponible pour ce récitant. Passe au suivant."; }
+function audStep(action) {
+  const a = AUD; if (!a || a.done) return;
+  const r = a.list[a.i];
+  if (action === "yes") { if (!isPinned(r.id)) S.pin.push(r.id); a.liked++; }
+  if (action === "no") { if (!isHidden(r.id)) S.hid.push(r.id); S.pin = S.pin.filter(x => x !== r.id); a.hidden++; }
+  save(true); a.i++; audShow();
+}
+function audDone() {
+  const a = AUD; a.done = true;
+  audio.pause(); audLoading(false);
+  $("#audCount").textContent = ""; $("#audActions").hidden = true;
+  $("#audBody").innerHTML = `<div class="aud-name" style="margin-top:0">Tri terminé 🎉</div><div class="aud-hint" style="font-size:16px;line-height:1.7;margin:10px 0 22px">${a.liked} récitant${a.liked > 1 ? "s" : ""} gardé${a.liked > 1 ? "s" : ""} en favoris<br>${a.hidden} masqué${a.hidden > 1 ? "s" : ""}<br><span style="font-size:13px">Tout se modifie dans « Gérer les récitants ».</span></div><button class="btn-play press" data-aud="close">Terminer</button>`;
+  renderReciters();
+}
+function closeAudition() {
+  if (!AUD) return;
+  audio.pause(); audio.removeAttribute("src"); try { audio.load(); } catch (e) {}
+  loaded = false; AUD = null; audLoading(false);
+  $("#aud").classList.remove("open");
+  renderReciters(); renderNow(); renderPlayState();
+}
+$("#aud").addEventListener("click", e => {
+  const b = e.target.closest("[data-aud]"); if (!b) return;
+  const a = b.dataset.aud;
+  if (a === "close") closeAudition();
+  else if (a === "replay") { if (!AUD || AUD.done) return; audLoading(true); try { audio.currentTime = 0; } catch (x) {} const p = audio.play(); if (p && p.catch) p.catch(() => audLoading(false)); }
+  else if (a === "skip") { if (AUD && !AUD.done) { AUD.i++; audShow(); } }
+  else audStep(a);
+});
+function manageSheet() {
+  const row = r => `<div class="mrow">${avatar(r, 36)}<span class="mname">${esc(r.name)}<small>${r.ar}</small></span><button class="mbtn${isPinned(r.id) ? " on" : ""}" data-a="pin:${r.id}" aria-label="Favori">★</button><button class="mbtn txt${isHidden(r.id) ? "" : " on"}" data-a="hid:${r.id}">${isHidden(r.id) ? "Masqué" : "Visible"}</button></div>`;
+  openSheet(`<div class="sh-title">Gérer les récitants</div><p class="mhint">★ = tes récitants favoris, affichés en premier.<br>« Visible » = affiché dans l'appli.</p>` + RECITERS.map(row).join(""), (a, b) => {
+    const [k, id] = a.split(":");
+    if (k === "pin") { S.pin = isPinned(id) ? S.pin.filter(x => x !== id) : [...S.pin, id]; b.classList.toggle("on", isPinned(id)); }
+    else { S.hid = isHidden(id) ? S.hid.filter(x => x !== id) : [...S.hid, id]; const h = isHidden(id); b.classList.toggle("on", !h); b.textContent = h ? "Masqué" : "Visible"; }
+    save(true); renderReciters();
+  });
+}
+$("#recAud").addEventListener("click", openAudition);
+$("#optAud").addEventListener("click", openAudition);
+$("#recManage").addEventListener("click", manageSheet);
+$("#optManage").addEventListener("click", manageSheet);
+$("#favAll").addEventListener("click", () => openFav(true));
+$("#favBack").addEventListener("click", () => openFav(false));
+$("#favPlay").addEventListener("click", () => playFavs(favOrder(), 0));
+$("#favShuffle").addEventListener("click", () => playFavs(favOrder(), 0, true));
+$("#favSeg").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; favMode = b.dataset.m; renderFavPage(); });
 
 /* =========================================================
    5. DÉMARRAGE
