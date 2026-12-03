@@ -3,7 +3,7 @@
      se bloque sur iPhone) : seules les pages du site lui-même passent ici.
    - « Réseau d'abord » : chaque mise à jour envoyée sur GitHub est prise
      dès que l'iPhone a du réseau ; la copie sert seulement sans connexion. */
-const CACHE = "assaj-v15";
+const CACHE = "assaj-v16";
 const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon-180.png", "./icon-192.png", "./icon-512.png"];
 
 self.addEventListener("install", e => {

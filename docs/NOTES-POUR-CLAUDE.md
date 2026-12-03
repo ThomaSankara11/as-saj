@@ -107,3 +107,8 @@ Playlists, son de fond (ambiances), minuteur de sommeil, téléchargement hors l
 - Correctifs : `#mini` n'utilise plus `transform` (anime `bottom/left/right` ; replié = `bottom: sb+9px; left/right: 74px`) ; filet de sécurité JS (clic capturé sur `#mini` dont les coordonnées tombent dans `#tabs` visible → `go(k)` de l'onglet touché).
 - `sw.js` : CACHE `assaj-v15` ; `fetch(url.href, {cache:"no-cache"})` pour ne plus servir l'ancienne page gardée ~10 min par le cache HTTP de GitHub Pages (explique le « toujours v1.9 »).
 - Tests : t17 (16) dock. À confirmer sur iPhone (non reproductible hors iOS).
+
+## v1.9.3 — barre du bas plus basse + cadrage manuel des photos de récitants
+- Barre d'onglets abaissée : nouvelle variable CSS `--db` = max(8px, safe-area-bottom − 8px) (≈ 26 px du bas sur iPhone à trait, au lieu de 42) ; utilisée par `#tabs`, `#tabMini/#searchMini`, `#mini` (+ position repliée). Pour la remonter/baisser encore : changer le « −8px ».
+- Choisir une photo ouvre maintenant l'écran de cadrage `#crop` (plein écran) : photo à glisser/pincer/zoomer (curseur 1–4×) dans un rond (78 % de la zone), aperçu rond 76 px + 44 px en direct ; Annuler → retour feuille Photo, Valider → JPEG 256 px carré enregistré dans `assaj.pics` (le rond est toujours rempli, bords bloqués). Code : `openCrop / cropDraw / cropZoomAt / closeCrop / cropEvents` ; `squarePhoto` n'est plus utilisé.
+- sw.js CACHE `assaj-v16`. Tests : t17 (16, dock), t18 (14, cadrage + barre basse).
