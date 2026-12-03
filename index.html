@@ -409,7 +409,7 @@ body.player-open #tabs,body.player-open #mini,body.player-open #tabMini,body.pla
   <div class="glabel">À propos</div>
   <div class="list">
     <div class="li"><div class="t"><b>Sources audio</b><span>mp3quran.net · quranicaudio.com · islamic.network</span></div></div>
-    <div class="li"><div class="t"><b>Version</b><span>As-Saj — v1.2</span></div></div>
+    <div class="li"><div class="t"><b>Version</b><span>As-Saj — v1.3</span></div></div>
   </div>
 </main>
 
@@ -1065,7 +1065,7 @@ $("#miniPlay").addEventListener("click", e => { e.stopPropagation(); togglePlay(
 $("#miniNext").addEventListener("click", e => { e.stopPropagation(); next(); });
 $("#tabMini").addEventListener("click", () => setCollapsed(false));
 $("#goStats").addEventListener("click", () => $("#statsSec").scrollIntoView({ behavior: "smooth", block: "start" }));
-$("#pClose").addEventListener("click", () => openPlayer(false));
+$("#pClose").addEventListener("click", () => { if (queueOpen) openQueue(false); else openPlayer(false); });   // liste ouverte : la flèche ne ferme que la liste
 $("#pPlay").addEventListener("click", togglePlay);
 $("#pNext").addEventListener("click", next);
 $("#pPrev").addEventListener("click", prev);
