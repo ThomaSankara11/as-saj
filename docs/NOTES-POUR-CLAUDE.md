@@ -54,6 +54,10 @@ Playlists, son de fond (ambiances), minuteur de sommeil, téléchargement hors l
 - Migration d'état v4 : Omar épinglé. SW cache `assaj-v6`. Test : t8.py.
 - Abdul Rahman Mossad : toujours absent (Quran Central 7 fichiers ; chaîne YouTube ~50 sourates, inutilisable pour As-Saj : YouTube ne joue pas écran verrouillé).
 
-## v1.6 (3 déc. 2026) — Abdul Rahman Mossad
+## v1.6.1 (3 déc. 2026) — Abdul Rahman Mossad
 - Récitant `mossad` (26e) : Quran Central, base `https://podcasts.qurancentral.com/abdul-rahman-mossad/NNN.mp3` (adresse de 032 confirmée par Ilian via F12 ; les 6 autres suivent le modèle numéroté, à valider avec `verif-mossad.html`). 7 sourates seulement : 10, 23, 29, 32, 73, 100, 107. Durées Apple : Yunus 14 min, Al-Muminoon 12 min, Al-Muzzammil 6 min -> peut-être partielles (à écouter). Sa chaîne YouTube (~50 sourates) inutilisable (pas de lecture écran verrouillé).
 - Migration d'état v5 : Mossad épinglé. SW cache `assaj-v7`. Test : t9.py.
+
+## v1.6.1 — hotlink Quran Central
+- Shishani et Mossad (podcasts.qurancentral.com) ne jouaient pas dans l'appli sur GitHub Pages alors que le vérificateur (ouvert en file://) disait OK, et qu'Omar (way2quran) marche. Hypothèse : protection anti-hotlink par Referer. Correctif : <meta name="referrer" content="no-referrer"> (CACHE assaj-v8). À confirmer par l'utilisateur.
+- Si ça ne suffit pas : piste relais Cloudflare Worker (gratuit) ou autre source. Risque : Omar pourrait exiger un Referer (peu probable).
