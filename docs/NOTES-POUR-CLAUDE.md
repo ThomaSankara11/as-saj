@@ -34,3 +34,9 @@ Playlists, son de fond (ambiances), minuteur de sommeil, téléchargement hors l
 - SW cache `assaj-v2`. Tests : t1.py (34), t4.py (29), t3.py (mise en page).
 - Non trouvés dans les sources gratuites : Mahdi ash-Shishani, Abdul Rahman Mossad (seulement ~12 sourates sur archive.org via surahquran, pas complet), Omar Bn DiaaAldeen.
 - Reste (étape 2, sur demande) : minuteur de sommeil, playlists, sons de fond (curseur de volume), hors-ligne, texte du Coran.
+
+## v1.2 (3 déc. 2026)
+- Audition : vraie barre de progression (scrub sur toute la sourate), bouton « Autre sourate » (feuille avec les sourates dispo du récitant + « Au hasard »), bouton « Limite 30 s / Sans limite » (la fenêtre de 30 s repart du point où on a déplacé la barre).
+- Lecteur : swipe bas -> haut sur la zone du nom de la sourate (ou sur la pochette) ouvre la liste des sourates ; swipe haut -> bas sur le nom la referme. Écoute des mouvements sur `window` (sinon le mouvement est perdu dès que le doigt sort de la zone). Swipe bas depuis le haut du lecteur = fermer (inchangé).
+- SW cache `assaj-v3`. Tests : t1 (34), t4 (29), t5 (14), t3 (mise en page).
+- À prévoir : sauvegarde/export-import des données (favoris, épinglés, masqués, position) — mémoire de l'appli installée séparée de Safari.
