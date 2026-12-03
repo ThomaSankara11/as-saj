@@ -1,0 +1,103 @@
+# As-Saj — notes de projet (mémoire entre les sessions)
+
+Appli perso d'Ilian : lecteur audio du Coran inspiré de Quranify, en PWA (iPhone + PC), hébergée sur GitHub Pages.
+
+## Architecture
+- `index.html` : tout le code (HTML/CSS/JS vanilla, aucune dépendance). Données intégrées : 114 sourates (nom, arabe, sens en français, versets) et 19 récitants.
+- `sw.js` : mode hors ligne de l'interface uniquement, « réseau d'abord ». Ne touche jamais l'audio ni les autres domaines (sinon la lecture casse sur iPhone).
+- `manifest.webmanifest` + icônes : installation « Sur l'écran d'accueil ».
+- Mémoire : localStorage, clé `assaj.v1` (sourate, récitant, position, vitesse, favoris, stats, objectif).
+
+## Audio
+- Un seul élément `<audio>` réutilisé. Chaîne de secours par récitant : mp3quran.net → download.quranicaudio.com → cdn.islamic.network (si dispo).
+- Adresses des serveurs issues du paquet npm `quran-audio` 0.6.0 (data/reciters.json). Au démarrage, l'appli tente de rafraîchir les serveurs via l'API mp3quran (`/api/v3/reciters`), mise en cache 7 jours ; en cas d'échec (réseau, CORS), elle garde les adresses intégrées.
+- Écran verrouillé : Media Session (titre, récitant, précédent/suivant, position).
+
+## Testé (bac à sable, Chrome + iPhone simulé, faux MP3)
+34/34 : lecture, secours après 404, changement de sourate/récitant, vitesse, barre de progression, glisser pour fermer, repli de la barre, recherche (latin, arabe, numéro, français), stats, enchaînement auto, reprise après réouverture, message propre si tout échoue.
+
+## Pas encore confirmé (à vérifier sur le vrai iPhone)
+- Les vrais serveurs audio depuis GitHub Pages.
+- La lecture écran verrouillé en mode « écran d'accueil » (point fragile connu des PWA sur iOS).
+- Si l'API mp3quran accepte les appels depuis le navigateur (CORS) — sans conséquence si non.
+
+## Étape 2 prévue
+Playlists, son de fond (ambiances), minuteur de sommeil, téléchargement hors ligne des sourates, texte du Coran.
+
+
+## v1.1 (déc. 2026) — ajouts
+- Récitants : 23 au total. Ajoutés : `mansor` (Mansour Al-Salimi, 1 source mp3quran), `lhdan` (Muhammad Al-Luhaidan, mp3quran + quranicaudio), `asim` (Asim Al-Luhaidan, 1 source), `islam` (Islam Sobhi, 109 sourates, 1 source ; champ `only` = sourates dispo ; manquent 37, 39, 40, 45, 65). Les récitants à source unique n'ont PAS de secours : si mp3quran est en panne, ils ne jouent pas.
+- État v2 (`assaj.v1`, champ `v:2`) : `fav2` = ["recId:n"], `pin` (épinglés, affichés en premier ; défaut mansor, asim, lhdan), `hid` (masqués). Migration automatique de l'ancien `favs` (numéros) vers `fav2` avec le récitant courant + préremplissage "islam:88".
+- Page Favoris (`#favView`) + liste de lecture `PL` (enchaîne les favoris, `goNext/prev`). Étoile du lecteur = favori (récitant + sourate).
+- Audition (`#aud`) : 30 s d'Ar-Rahman (55) par récitant non épinglé/non masqué ; 👍 épingle, 👎 masque ; flag `AUD` protège les écouteurs audio (stats, position, media session). Gérer les récitants : feuille avec ★ / Visible-Masqué.
+- Sourates indisponibles : grisées (`.qi.na`), `load()` refuse + toast, suivant/précédent les sautent.
+- SW cache `assaj-v2`. Tests : t1.py (34), t4.py (29), t3.py (mise en page).
+- Non trouvés dans les sources gratuites : Mahdi ash-Shishani, Abdul Rahman Mossad (seulement ~12 sourates sur archive.org via surahquran, pas complet), Omar Bn DiaaAldeen.
+- Reste (étape 2, sur demande) : minuteur de sommeil, playlists, sons de fond (curseur de volume), hors-ligne, texte du Coran.
+
+## v1.2 (3 déc. 2026)
+- Audition : vraie barre de progression (scrub sur toute la sourate), bouton « Autre sourate » (feuille avec les sourates dispo du récitant + « Au hasard »), bouton « Limite 30 s / Sans limite » (la fenêtre de 30 s repart du point où on a déplacé la barre).
+- Lecteur : swipe bas -> haut sur la zone du nom de la sourate (ou sur la pochette) ouvre la liste des sourates ; swipe haut -> bas sur le nom la referme. Écoute des mouvements sur `window` (sinon le mouvement est perdu dès que le doigt sort de la zone). Swipe bas depuis le haut du lecteur = fermer (inchangé).
+- SW cache `assaj-v3`. Tests : t1 (34), t4 (29), t5 (14), t3 (mise en page).
+- À prévoir : sauvegarde/export-import des données (favoris, épinglés, masqués, position) — mémoire de l'appli installée séparée de Safari.
+
+## v1.3 (3 déc. 2026)
+- Lecteur : quand la liste des sourates est ouverte, la flèche en haut à gauche (#pClose) ferme seulement la liste ; un 2e appui ferme le lecteur. Swipe bas sous la liste = fermer la liste (inchangé). SW cache `assaj-v4`. Test : t6.py.
+
+## v1.4 (3 déc. 2026) — Mahdi ash-Shishani
+- Récitant `shish` (24e) : source Quran Central (podcast gratuit), fichiers nommés `https://podcasts.qurancentral.com/mahdi-ash-shishani/<titre-en-minuscules-avec-tirets>.mp3`. Seul `sourate-ya-sin.mp3` est CONFIRMÉ (F12 par Ilian) ; les 29 autres noms sont déduits des titres de la page -> à valider avec `verif-shishani.html` (page de test à ouvrir sur le PC). 30 sourates entières (champ `files` {n:[urls]} + `only`) ; les extraits (Al-Baqarah 1-141, Al-Imran, At-Tawbah en morceaux, Ayat Al-Kursi, etc.) ne sont PAS intégrés : à prévoir comme rubrique « Extraits ». At-Tawbah « 1 114 » (53 min) ignoré (douteux).
+- « English » dans les titres = traduction écrite seulement (Ilian), pas d'audio anglais.
+- Migration d'état v3 : Shishani épinglé en tête pour les installations existantes. SW cache `assaj-v5`. Tests : t7.py.
+
+## v1.5 (3 déc. 2026) — Omar Bn DiaaAldeen
+- Récitant `omar` (25e) : source way2quran.com, base `https://media.way2quran.com/omar-diaa-al-din/hafs-an-asim/NNN.mp3`, 51 sourates (champ `only`), pas de secours. Adresses lues sur la page du récitant (https://way2quran.com/en/reciters/omar-diaa-al-din) ; à valider avec `verif-omar.html`. Point ouvert : protection éventuelle contre l'accès depuis un autre site (referer) -> à tester sur l'iPhone.
+- Migration d'état v4 : Omar épinglé. SW cache `assaj-v6`. Test : t8.py.
+- Abdul Rahman Mossad : toujours absent (Quran Central 7 fichiers ; chaîne YouTube ~50 sourates, inutilisable pour As-Saj : YouTube ne joue pas écran verrouillé).
+
+## v1.6.1 (3 déc. 2026) — Abdul Rahman Mossad
+- Récitant `mossad` (26e) : Quran Central, base `https://podcasts.qurancentral.com/abdul-rahman-mossad/NNN.mp3` (adresse de 032 confirmée par Ilian via F12 ; les 6 autres suivent le modèle numéroté, à valider avec `verif-mossad.html`). 7 sourates seulement : 10, 23, 29, 32, 73, 100, 107. Durées Apple : Yunus 14 min, Al-Muminoon 12 min, Al-Muzzammil 6 min -> peut-être partielles (à écouter). Sa chaîne YouTube (~50 sourates) inutilisable (pas de lecture écran verrouillé).
+- Migration d'état v5 : Mossad épinglé. SW cache `assaj-v7`. Test : t9.py.
+
+## v1.6.1 — hotlink Quran Central
+- Shishani et Mossad (podcasts.qurancentral.com) ne jouaient pas dans l'appli sur GitHub Pages alors que le vérificateur (ouvert en file://) disait OK, et qu'Omar (way2quran) marche. Hypothèse : protection anti-hotlink par Referer. Correctif : <meta name="referrer" content="no-referrer"> (CACHE assaj-v8). À confirmer par l'utilisateur.
+- Si ça ne suffit pas : piste relais Cloudflare Worker (gratuit) ou autre source. Risque : Omar pourrait exiger un Referer (peu probable).
+
+## v1.7 — sourates courtes de Shishani hébergées dans l'appli
+- Quranify héberge ses fichiers en HLS (m3u8 + segments .ts, liens à jeton) : NE PAS les utiliser (décision d'Ilian : tout centraliser dans As-Saj, pas de redirection ni de liens vers d'autres sites).
+- Ilian télécharge lui-même des mp3 et les envoie à Claude. Fichiers reçus : 97, 102, 110, 112, 113, 114 (Shishani). 5 sur 7 étaient du WebM/Opus renommé .mp3 → reconvertis en vrai mp3 96 kbps, loudnorm -18 LUFS, métadonnées/pochette retirées. Stockés dans `audio/shishani/NNN.mp3` (liens relatifs dans gen_data.py). Le service worker ne met jamais l'audio en cache (CACHE assaj-v9).
+- Shishani : 36 sourates. At-Tawbah « 1-114 » (53 min 52 s, partiel) converti mais NON branché : attend la rubrique « Extraits » (38 Mo à 96 kbps → trop gros pour l'upload web GitHub, limite 25 Mo par fichier : à couper en 2).
+- Manquent encore (playlist AkhyShakir) : 2 Al-Baqarah complète (2 h 25, très lourde : à couper en morceaux < 25 Mo), 23 Al-Muminoon, 56 Al-Waqi'a, 85 Al-Burooj. Ayat Al-Kursi de la playlist = 1 h (boucle probable).
+- Arbi Ash-Shishani : seule trace trouvée = « Juz Amma » dans un podcast Quran Central ; à rechercher plus tard.
+
+## v1.8 — versions multiples d'une même sourate
+- Données : `rec.vers[n] = [{f:[urls], l:"libellé", d:durée s, p:1 si suite d'une partie}]` (seulement Shishani). `S.k` = version en cours (validée au démarrage). `sources(rec,n,k)`, `load(n,rec,t,autoplay,keepPL,k)`.
+- Liste : la version 0 s'affiche sur la ligne de la sourate, les autres en sous-lignes « ↳ » (classe `.qv`, `data-k`). Lecteur : libellé avant le nom du récitant.
+- Enchaînement : fin d'une version -> version suivante si lecture auto ; les parties d'un même long fichier (p:1) s'enchaînent toujours. « Précédent » revient à la version d'avant.
+- Ordre des versions : sourate entière d'abord, puis extraits par premier verset (le plus long d'abord à égalité).
+- Lot 2 : 23 Al-Muminoon entière, 2 Al-Baqarah entière en 5 parties (~29 min, coupées dans des pauses), extraits 3 (×4), 5, 7, 9 (1-114 en 2 parties), 14, 18, 22, 26, 29, 31 (29-34), 32, 33, 35. Niveau : gain fixe vers -18 LUFS + limiteur (pas de loudnorm dynamique). Données des fichiers : build/shish_batch2.json.
+- Écartés : doublons Ash-Shu'ara 1-159 (version 68 kbps) et At-Tawbah 1-114 (1re copie opus) ; Luqman 1-28 signé « Redouane Ash-Shishani » (autre récitant ?) en attente de la réponse d'Ilian.
+- Taille : audio ~245 Mo (limite GitHub : 25 Mo par fichier envoyé par le site, 1 Go pour un site Pages).
+- v1.8.1 : Luqman 1-28 « Redouane Ash-Shishani » ajouté comme version de la sourate 31 chez Shishani (voix proche, choix d'Ilian), libellé « voix de Redouane Ash-Shishani ».
+
+## v1.8.2 (3 déc. 2026) — lot 3
+- Ajout `audio/shishani/009-48-81.mp3` (At-Tawbah versets 48-81, 17 min, envoyé par Ilian, mp3 déjà valide, -18.5 LUFS, pochette retirée) → 3ᵉ version de la sourate 9 (libellé « Versets 48-81 »). Les extraits « Mahdi Ash-Shishani » n'ont pas de mention « voix de » (c'est le nom du récitant) ; seul Redouane en a une.
+- Al-Baqarah : fichier d'origine complet (≈2 h 25) découpé en 5 parties pour GitHub ; pas de plage de versets (Ilian a renoncé à l'indication). At-Tawbah « 1-114 » : titre fourni par Ilian, 2 parties (≈54 min), conservé tel quel.
+- sw.js CACHE assaj-v12. Livraison : zip « As-Saj-envoi-v1-8-2 » (index.html, sw.js, docs, audio/shishani/009-48-81.mp3).
+- Recherche tolérante (v1.8.2) : `sk()` retire espaces, tirets, apostrophes, accents ; `noArt()` rend « al/el/an/as/ar/at… » facultatifs ; `has()` accepte aussi plusieurs mots dans le désordre (« mansour salimi »). Utilisée par `matchSurah` (recherche + file du lecteur) et la recherche de récitants. Test : `test/t14.py` (39 cas).
+
+## v1.9 (3 déc. 2026) — Arbi ash-Shishani + photos de récitants
+- Nouveau récitant `arbi` (« Arbi ash-Shishani », عربي الشيشاني), 20 fichiers envoyés par Ilian, tous déjà en vrai mp3 128 kbps (pochette PNG retirée, niveau -18 LUFS, réencodés en 128 kbps) → `audio/arbi/NNN.mp3` : 101 à 114 (14 sourates courtes), 61, 62, 67, 69, 71 + extrait Al-Imran 181-200 (`003-181-200.mp3`, libellé « Versets 181-200 »). Données : `build/gen_data.py` lit `/home/claude/arbi/arbi.json`. Migration S.v=6 : « arbi » ajouté aux récitants épinglés.
+- Nouveau réglage d'encodage pour les prochains fichiers : 128 kbps (demande d'Ilian, il écoute en voiture).
+- Photos de récitants : appui long (550 ms) sur un avatar `.av[data-av]` → feuille « Photo de … » (📷 Choisir une photo / Retirer / Annuler). Image recadrée carrée 256 px JPEG, stockée dans localStorage `assaj.pics` ({id: dataURL}) ; ne se synchronise pas entre appareils. `avatar()` affiche l'image si présente ; `refreshAv(id)` met à jour en place. Depuis « Gérer les récitants », la feuille revient à la liste. À prévoir dans la future sauvegarde/export des données : inclure `assaj.pics`.
+- sw.js CACHE assaj-v13. Tests : t14 (recherche), t15 (photos, 22 tests).
+
+### Lot final Arbi (3 déc. 2026, suite)
+- Arbi ash-Shishani : 50 sourates au total (81-114 ; 72-76, 78-80 ; 61, 62, 67, 69, 71 ; 1 ; extraits Al-Imran 30-49 et 181-200 ; Al-Baqarah « Versets 1-91 » en 2 parties). Manque : 77 Al-Mursalat et le reste (non trouvé par Ilian).
+- `baqarah__1-91_.mp3` (reçu sans nom de récitant, supposé Arbi car envoyé avec ses derniers fichiers) : 33 min, -7.9 LUFS à l'origine, coupé en 2 parties à 995.4 s (point le plus calme près du milieu, ≈ -18 dB sous la médiane ; je ne sais pas si c'est une fin de verset). Fichiers `002-1-91-p1/p2.mp3`, chaînés automatiquement.
+- gen_data.py (bloc Arbi) gère maintenant libellés d'extraits, parties (« · partie 1/2 ») et tri par premier verset.
+
+## v1.9.1 — réordonner les récitants favoris (glisser)
+- Appui long (550 ms) sur la photo d'un récitant FAVORI (accueil `#homeReciters` ou onglet Récitants `#recPinned`) : il se soulève, on le glisse, les voisins s'échangent ; au relâchement l'ordre est enregistré dans `S.pin` (le 1er = tout à gauche / en haut).
+- Appui long sans bouger : feuille « Photo de … » (changer la photo). Appui long sur un non-favori : feuille Photo directement.
+- Pendant le glissement : overflow du conteneur verrouillé + `scroll-snap-type:none` (sinon la rangée défile toute seule), `touchmove` non passif avec preventDefault, auto-défilement près des bords. `S.hintDrag` = toast d'astuce affiché une seule fois.
+- Cache du service worker : `assaj-v14`. Tests : t16 (18) glisser/réordonner.
