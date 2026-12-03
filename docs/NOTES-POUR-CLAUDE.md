@@ -95,3 +95,15 @@ Playlists, son de fond (ambiances), minuteur de sommeil, téléchargement hors l
 - Arbi ash-Shishani : 50 sourates au total (81-114 ; 72-76, 78-80 ; 61, 62, 67, 69, 71 ; 1 ; extraits Al-Imran 30-49 et 181-200 ; Al-Baqarah « Versets 1-91 » en 2 parties). Manque : 77 Al-Mursalat et le reste (non trouvé par Ilian).
 - `baqarah__1-91_.mp3` (reçu sans nom de récitant, supposé Arbi car envoyé avec ses derniers fichiers) : 33 min, -7.9 LUFS à l'origine, coupé en 2 parties à 995.4 s (point le plus calme près du milieu, ≈ -18 dB sous la médiane ; je ne sais pas si c'est une fin de verset). Fichiers `002-1-91-p1/p2.mp3`, chaînés automatiquement.
 - gen_data.py (bloc Arbi) gère maintenant libellés d'extraits, parties (« · partie 1/2 ») et tri par premier verset.
+
+## v1.9.1 — réordonner les récitants favoris (glisser)
+- Appui long (550 ms) sur la photo d'un récitant FAVORI (accueil `#homeReciters` ou onglet Récitants `#recPinned`) : il se soulève, on le glisse, les voisins s'échangent ; au relâchement l'ordre est enregistré dans `S.pin` (le 1er = tout à gauche / en haut).
+- Appui long sans bouger : feuille « Photo de … » (changer la photo). Appui long sur un non-favori : feuille Photo directement.
+- Pendant le glissement : overflow du conteneur verrouillé + `scroll-snap-type:none` (sinon la rangée défile toute seule), `touchmove` non passif avec preventDefault, auto-défilement près des bords. `S.hintDrag` = toast d'astuce affiché une seule fois.
+- Cache du service worker : `assaj-v14`. Tests : t16 (18) glisser/réordonner.
+
+## v1.9.2 — barre du bas (bug iPhone) + mise à jour plus fiable
+- Bug vu en vidéo : barre d'onglets dépliée mais un appui sur Récitants/Playlists/Réglages ouvrait le lecteur. Cause probable : zone tactile du mini-lecteur (`#mini`) restée à sa position « repliée » après l'animation `transform` (WebKit iOS + backdrop-filter), position qui recouvre les 3 onglets du milieu.
+- Correctifs : `#mini` n'utilise plus `transform` (anime `bottom/left/right` ; replié = `bottom: sb+9px; left/right: 74px`) ; filet de sécurité JS (clic capturé sur `#mini` dont les coordonnées tombent dans `#tabs` visible → `go(k)` de l'onglet touché).
+- `sw.js` : CACHE `assaj-v15` ; `fetch(url.href, {cache:"no-cache"})` pour ne plus servir l'ancienne page gardée ~10 min par le cache HTTP de GitHub Pages (explique le « toujours v1.9 »).
+- Tests : t17 (16) dock. À confirmer sur iPhone (non reproductible hors iOS).

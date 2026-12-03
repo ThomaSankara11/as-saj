@@ -81,6 +81,8 @@ svg.i{width:22px;height:22px;flex:none;fill:currentColor}
 /* avatars */
 .av{flex:none;border-radius:50%;display:grid;place-items:center;font-weight:700;color:#fff;letter-spacing:.02em;text-shadow:0 1px 6px rgba(0,0,0,.35);position:relative;overflow:hidden}
 .av{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;transition:transform .3s}.av.pressing{transform:scale(.9)}
+.rc.drag{position:relative;z-index:50;pointer-events:none;transition:none!important;will-change:transform;filter:drop-shadow(0 10px 18px rgba(0,0,0,.45))}
+body.dragging{-webkit-user-select:none;user-select:none}
 .phprev{display:grid;place-items:center;padding:4px 0 14px}
 .av::after{content:"";position:absolute;inset:0;border-radius:50%;box-shadow:inset 0 0 0 .5px rgba(255,255,255,.25),inset 0 -10px 24px rgba(0,0,0,.25)}
 
@@ -156,7 +158,7 @@ svg.i{width:22px;height:22px;flex:none;fill:currentColor}
 #tabMini{left:12px}#searchMini{right:12px}
 #mini{position:fixed;z-index:21;left:12px;right:12px;bottom:calc(var(--sb) + 8px + var(--dock) + 8px);height:56px;border-radius:28px;
   display:flex;align-items:center;gap:10px;padding:0 8px 0 10px;
-  transition:transform .45s var(--ease),left .45s var(--ease),right .45s var(--ease),opacity .3s}
+  transition:bottom .45s var(--ease),left .45s var(--ease),right .45s var(--ease),opacity .3s}
 #mini .t{flex:1;min-width:0;line-height:1.2}
 #mini .t b{display:block;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #mini .t span{display:block;font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -164,7 +166,7 @@ svg.i{width:22px;height:22px;flex:none;fill:currentColor}
 #mini .b:active{background:rgba(255,255,255,.1)}
 body.collapsed #tabs{opacity:0;transform:scale(.86);pointer-events:none}
 body.collapsed #tabMini,body.collapsed #searchMini{opacity:1;transform:none;pointer-events:auto}
-body.collapsed #mini{transform:translateY(calc(var(--dock) + 8px - 1px));left:74px;right:74px}
+body.collapsed #mini{bottom:calc(var(--sb) + 9px);left:74px;right:74px}
 body.player-open #tabs,body.player-open #mini,body.player-open #tabMini,body.player-open #searchMini{opacity:0;pointer-events:none}
 
 /* ---------- lecteur plein écran ---------- */
@@ -413,7 +415,7 @@ body.player-open #tabs,body.player-open #mini,body.player-open #tabMini,body.pla
   <div class="glabel">À propos</div>
   <div class="list">
     <div class="li"><div class="t"><b>Sources audio</b><span>mp3quran.net · quranicaudio.com · islamic.network</span></div></div>
-    <div class="li"><div class="t"><b>Version</b><span>As-Saj — v1.9</span></div></div>
+    <div class="li"><div class="t"><b>Version</b><span>As-Saj — v1.9.2</span></div></div>
   </div>
 </main>
 
@@ -630,16 +632,65 @@ $("#picIn").addEventListener("change", async e => {
   } catch (x) { toast("Impossible de lire cette image"); }
 });
 (function avatarPress() {
+  /* appui long sur une photo de récitant :
+     - récitant favori (accueil / onglet Récitants) : on le « soulève » ; si on glisse, on change l'ordre ; si on relâche sans bouger, la feuille Photo s'ouvre
+     - autre récitant : la feuille Photo s'ouvre directement */
   let tm = 0, x0 = 0, y0 = 0, id = null, el = null, fired = false;
+  let D = null, box = null, lock = [], lx = 0, ly = 0, offX = 0, offY = 0, moved = false, raf = 0, lastSwap = 0;
   const clear = () => { clearTimeout(tm); tm = 0; if (el) el.classList.remove("pressing"); el = null; };
+  const liftable = a => { const rc = a.closest(".rc[data-rec]"), b = rc && rc.parentElement; return rc && b && (b.id === "homeReciters" || b.id === "recPinned") && isPinned(rc.dataset.rec) ? rc : null; };
+  function startDrag(rc) {
+    D = rc; box = rc.parentElement; moved = false; lastSwap = 0;
+    const r = rc.getBoundingClientRect(); offX = lx - (r.left + r.width / 2); offY = ly - (r.top + r.height / 2);
+    rc.classList.add("drag"); document.body.classList.add("dragging");
+    lock = [box, box.closest(".view")].filter(Boolean).map(e => [e, e.style.overflowX, e.style.overflowY]);   // plus de défilement natif pendant le glissement (on défile nous-mêmes)
+    lock.forEach(([e]) => { e.style.overflow = "hidden"; e.style.scrollSnapType = "none"; });
+    if (!S.hintDrag) { S.hintDrag = 1; save(); toast("Glisse pour changer l'ordre · relâche pour changer la photo", 4200); }
+    raf = requestAnimationFrame(tick);
+  }
+  function tick() {
+    if (!D) return;
+    if (moved) {
+      if (box.id === "homeReciters") { const b = box.getBoundingClientRect(); if (lx < b.left + 44) box.scrollLeft -= 10; else if (lx > b.right - 44) box.scrollLeft += 10; }
+      else { const v = box.closest(".view"); if (v) { const b = v.getBoundingClientRect(); if (ly < b.top + 90) v.scrollTop -= 12; else if (ly > b.bottom - 150) v.scrollTop += 12; } }
+      const now = performance.now();
+      if (now - lastSwap > 110) {
+        const t = document.elementFromPoint(lx, ly), T = t && t.closest && t.closest(".rc[data-rec]");
+        if (T && T !== D && T.parentElement === box) {          // on déplace le voisin (jamais le doigt) de l'autre côté
+          if (T.compareDocumentPosition(D) & Node.DOCUMENT_POSITION_FOLLOWING) box.insertBefore(T, D.nextSibling); else box.insertBefore(T, D);
+          lastSwap = now;
+        }
+      }
+    }
+    D.style.transform = ""; const r = D.getBoundingClientRect();
+    D.style.transform = `translate(${Math.round(lx - offX - (r.left + r.width / 2))}px,${Math.round(ly - offY - (r.top + r.height / 2))}px) scale(1.1)`;
+    raf = requestAnimationFrame(tick);
+  }
+  function endDrag() {
+    cancelAnimationFrame(raf); const rc = D, who = rc.dataset.rec; D = null;
+    document.body.classList.remove("dragging"); rc.classList.remove("drag"); rc.style.transform = "";
+    lock.forEach(([e, ox, oy]) => { e.style.overflow = ""; e.style.overflowX = ox; e.style.overflowY = oy; e.style.scrollSnapType = ""; }); lock = [];
+    if (moved) {
+      const ids = [...box.querySelectorAll(".rc[data-rec]")].map(e => e.dataset.rec);
+      S.pin = ids.concat(S.pin.filter(x => !ids.includes(x))); save(true); renderReciters(); toast("Ordre enregistré", 1600);
+    } else photoSheet(who, null);
+  }
   document.addEventListener("pointerdown", e => {
     const a = e.target.closest && e.target.closest(".av[data-av]"); if (!a || a.closest(".phprev") || (e.pointerType === "mouse" && e.button > 0)) return;
-    clear(); fired = false; id = a.dataset.av; x0 = e.clientX; y0 = e.clientY; el = a; a.classList.add("pressing");
-    tm = setTimeout(() => { tm = 0; fired = true; const back = a.closest(".mrow") ? manageSheet : null; clear(); photoSheet(id, back); }, 550);
+    clear(); fired = false; id = a.dataset.av; x0 = lx = e.clientX; y0 = ly = e.clientY; el = a; a.classList.add("pressing");
+    tm = setTimeout(() => {
+      tm = 0; fired = true; const rc = liftable(a), back = a.closest(".mrow") ? manageSheet : null; clear();
+      if (rc) startDrag(rc); else photoSheet(id, back);
+    }, 550);
   });
-  document.addEventListener("pointermove", e => { if (tm && Math.hypot(e.clientX - x0, e.clientY - y0) > 10) clear(); });
-  const up = () => { clear(); if (fired) { fired = false; suppressClick = true; setTimeout(() => suppressClick = false, 350); } };
+  document.addEventListener("pointermove", e => {
+    lx = e.clientX; ly = e.clientY; const d = Math.hypot(lx - x0, ly - y0);
+    if (tm && d > 10) clear();
+    if (D && !moved && d > 8) moved = true;
+  });
+  const up = () => { clear(); if (D) endDrag(); if (fired) { fired = false; suppressClick = true; setTimeout(() => suppressClick = false, 350); } };
   document.addEventListener("pointerup", up); document.addEventListener("pointercancel", up);
+  document.addEventListener("touchmove", e => { if (D) e.preventDefault(); }, { passive: false });
   document.addEventListener("contextmenu", e => { if (e.target.closest && e.target.closest(".av[data-av]")) e.preventDefault(); });
 })();
 
@@ -1151,6 +1202,16 @@ document.addEventListener("click", e => {
   const n = t.closest("[data-n]");
   if (n && !t.closest("#sheet")) { const num = +n.dataset.n, kk = +(n.dataset.k || 0); if (num === S.n && kk === (S.k || 0) && loaded) { if (audio.paused) play(); } else load(num, S.rec, 0, true, false, kk); if (!t.closest("#qlist")) openPlayer(true); return; }
 });
+/* iOS peut garder l'ancienne zone tactile du mini-lecteur après son animation : si l'appui tombe sur la barre d'onglets visible, on l'envoie à l'onglet touché */
+document.addEventListener("click", e => {
+  if (collapsed || playerOpen || !e.target.closest || !e.target.closest("#mini")) return;
+  const tr = $("#tabs").getBoundingClientRect();
+  if (e.clientY < tr.top || e.clientY > tr.bottom || e.clientX < tr.left || e.clientX > tr.right) return;
+  const tabs = [...document.querySelectorAll("#tabs .tab")];
+  const k = tabs.findIndex(b => { const r = b.getBoundingClientRect(); return e.clientX >= r.left && e.clientX <= r.right; });
+  e.stopPropagation(); e.preventDefault();
+  if (k >= 0) go(k);
+}, true);
 $("#mini").addEventListener("click", e => { if (e.target.closest(".b")) return; openPlayer(true); });
 $("#miniPlay").addEventListener("click", e => { e.stopPropagation(); togglePlay(); });
 $("#miniNext").addEventListener("click", e => { e.stopPropagation(); next(); });
@@ -1310,7 +1371,7 @@ function audOther() {
 })();
 function manageSheet() {
   const row = r => `<div class="mrow">${avatar(r, 36)}<span class="mname">${esc(r.name)}<small>${r.ar}</small></span><button class="mbtn${isPinned(r.id) ? " on" : ""}" data-a="pin:${r.id}" aria-label="Favori">★</button><button class="mbtn txt${isHidden(r.id) ? "" : " on"}" data-a="hid:${r.id}">${isHidden(r.id) ? "Masqué" : "Visible"}</button></div>`;
-  openSheet(`<div class="sh-title">Gérer les récitants</div><p class="mhint">★ = tes récitants favoris, affichés en premier.<br>« Visible » = affiché dans l'appli.<br>📷 Appuie longuement sur la photo d'un récitant pour la changer.</p>` + RECITERS.map(row).join(""), (a, b) => {
+  openSheet(`<div class="sh-title">Gérer les récitants</div><p class="mhint">★ = tes récitants favoris, affichés en premier.<br>« Visible » = affiché dans l'appli.<br>📷 Appui long sur la photo d'un récitant : relâche pour changer sa photo, ou (si c'est un favori) glisse-le pour changer l'ordre.</p>` + RECITERS.map(row).join(""), (a, b) => {
     const [k, id] = a.split(":");
     if (k === "pin") { S.pin = isPinned(id) ? S.pin.filter(x => x !== id) : [...S.pin, id]; b.classList.toggle("on", isPinned(id)); }
     else { S.hid = isHidden(id) ? S.hid.filter(x => x !== id) : [...S.hid, id]; const h = isHidden(id); b.classList.toggle("on", !h); b.textContent = h ? "Masqué" : "Visible"; }
