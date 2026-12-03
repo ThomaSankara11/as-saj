@@ -78,3 +78,20 @@ Playlists, son de fond (ambiances), minuteur de sommeil, téléchargement hors l
 - Écartés : doublons Ash-Shu'ara 1-159 (version 68 kbps) et At-Tawbah 1-114 (1re copie opus) ; Luqman 1-28 signé « Redouane Ash-Shishani » (autre récitant ?) en attente de la réponse d'Ilian.
 - Taille : audio ~245 Mo (limite GitHub : 25 Mo par fichier envoyé par le site, 1 Go pour un site Pages).
 - v1.8.1 : Luqman 1-28 « Redouane Ash-Shishani » ajouté comme version de la sourate 31 chez Shishani (voix proche, choix d'Ilian), libellé « voix de Redouane Ash-Shishani ».
+
+## v1.8.2 (3 déc. 2026) — lot 3
+- Ajout `audio/shishani/009-48-81.mp3` (At-Tawbah versets 48-81, 17 min, envoyé par Ilian, mp3 déjà valide, -18.5 LUFS, pochette retirée) → 3ᵉ version de la sourate 9 (libellé « Versets 48-81 »). Les extraits « Mahdi Ash-Shishani » n'ont pas de mention « voix de » (c'est le nom du récitant) ; seul Redouane en a une.
+- Al-Baqarah : fichier d'origine complet (≈2 h 25) découpé en 5 parties pour GitHub ; pas de plage de versets (Ilian a renoncé à l'indication). At-Tawbah « 1-114 » : titre fourni par Ilian, 2 parties (≈54 min), conservé tel quel.
+- sw.js CACHE assaj-v12. Livraison : zip « As-Saj-envoi-v1-8-2 » (index.html, sw.js, docs, audio/shishani/009-48-81.mp3).
+- Recherche tolérante (v1.8.2) : `sk()` retire espaces, tirets, apostrophes, accents ; `noArt()` rend « al/el/an/as/ar/at… » facultatifs ; `has()` accepte aussi plusieurs mots dans le désordre (« mansour salimi »). Utilisée par `matchSurah` (recherche + file du lecteur) et la recherche de récitants. Test : `test/t14.py` (39 cas).
+
+## v1.9 (3 déc. 2026) — Arbi ash-Shishani + photos de récitants
+- Nouveau récitant `arbi` (« Arbi ash-Shishani », عربي الشيشاني), 20 fichiers envoyés par Ilian, tous déjà en vrai mp3 128 kbps (pochette PNG retirée, niveau -18 LUFS, réencodés en 128 kbps) → `audio/arbi/NNN.mp3` : 101 à 114 (14 sourates courtes), 61, 62, 67, 69, 71 + extrait Al-Imran 181-200 (`003-181-200.mp3`, libellé « Versets 181-200 »). Données : `build/gen_data.py` lit `/home/claude/arbi/arbi.json`. Migration S.v=6 : « arbi » ajouté aux récitants épinglés.
+- Nouveau réglage d'encodage pour les prochains fichiers : 128 kbps (demande d'Ilian, il écoute en voiture).
+- Photos de récitants : appui long (550 ms) sur un avatar `.av[data-av]` → feuille « Photo de … » (📷 Choisir une photo / Retirer / Annuler). Image recadrée carrée 256 px JPEG, stockée dans localStorage `assaj.pics` ({id: dataURL}) ; ne se synchronise pas entre appareils. `avatar()` affiche l'image si présente ; `refreshAv(id)` met à jour en place. Depuis « Gérer les récitants », la feuille revient à la liste. À prévoir dans la future sauvegarde/export des données : inclure `assaj.pics`.
+- sw.js CACHE assaj-v13. Tests : t14 (recherche), t15 (photos, 22 tests).
+
+### Lot final Arbi (3 déc. 2026, suite)
+- Arbi ash-Shishani : 50 sourates au total (81-114 ; 72-76, 78-80 ; 61, 62, 67, 69, 71 ; 1 ; extraits Al-Imran 30-49 et 181-200 ; Al-Baqarah « Versets 1-91 » en 2 parties). Manque : 77 Al-Mursalat et le reste (non trouvé par Ilian).
+- `baqarah__1-91_.mp3` (reçu sans nom de récitant, supposé Arbi car envoyé avec ses derniers fichiers) : 33 min, -7.9 LUFS à l'origine, coupé en 2 parties à 995.4 s (point le plus calme près du milieu, ≈ -18 dB sous la médiane ; je ne sais pas si c'est une fin de verset). Fichiers `002-1-91-p1/p2.mp3`, chaînés automatiquement.
+- gen_data.py (bloc Arbi) gère maintenant libellés d'extraits, parties (« · partie 1/2 ») et tri par premier verset.
