@@ -3,7 +3,7 @@
      se bloque sur iPhone) : seules les pages du site lui-même passent ici.
    - « Réseau d'abord » : chaque mise à jour envoyée sur GitHub est prise
      dès que l'iPhone a du réseau ; la copie sert seulement sans connexion. */
-const CACHE = "assaj-v8";
+const CACHE = "assaj-v11";
 const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon-180.png", "./icon-192.png", "./icon-512.png"];
 
 self.addEventListener("install", e => {
@@ -17,6 +17,7 @@ self.addEventListener("fetch", e => {
   if (req.method !== "GET") return;
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;   // audio, polices, API : on laisse passer
+  if (/\.(mp3|m4a|ogg|opus)$/i.test(url.pathname)) return;   // audio hébergé dans le site : jamais en cache
   if (req.headers.has("range")) return;              // requêtes partielles : jamais en cache
   e.respondWith(
     fetch(req).then(res => {

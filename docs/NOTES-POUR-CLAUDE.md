@@ -61,3 +61,20 @@ Playlists, son de fond (ambiances), minuteur de sommeil, téléchargement hors l
 ## v1.6.1 — hotlink Quran Central
 - Shishani et Mossad (podcasts.qurancentral.com) ne jouaient pas dans l'appli sur GitHub Pages alors que le vérificateur (ouvert en file://) disait OK, et qu'Omar (way2quran) marche. Hypothèse : protection anti-hotlink par Referer. Correctif : <meta name="referrer" content="no-referrer"> (CACHE assaj-v8). À confirmer par l'utilisateur.
 - Si ça ne suffit pas : piste relais Cloudflare Worker (gratuit) ou autre source. Risque : Omar pourrait exiger un Referer (peu probable).
+
+## v1.7 — sourates courtes de Shishani hébergées dans l'appli
+- Quranify héberge ses fichiers en HLS (m3u8 + segments .ts, liens à jeton) : NE PAS les utiliser (décision d'Ilian : tout centraliser dans As-Saj, pas de redirection ni de liens vers d'autres sites).
+- Ilian télécharge lui-même des mp3 et les envoie à Claude. Fichiers reçus : 97, 102, 110, 112, 113, 114 (Shishani). 5 sur 7 étaient du WebM/Opus renommé .mp3 → reconvertis en vrai mp3 96 kbps, loudnorm -18 LUFS, métadonnées/pochette retirées. Stockés dans `audio/shishani/NNN.mp3` (liens relatifs dans gen_data.py). Le service worker ne met jamais l'audio en cache (CACHE assaj-v9).
+- Shishani : 36 sourates. At-Tawbah « 1-114 » (53 min 52 s, partiel) converti mais NON branché : attend la rubrique « Extraits » (38 Mo à 96 kbps → trop gros pour l'upload web GitHub, limite 25 Mo par fichier : à couper en 2).
+- Manquent encore (playlist AkhyShakir) : 2 Al-Baqarah complète (2 h 25, très lourde : à couper en morceaux < 25 Mo), 23 Al-Muminoon, 56 Al-Waqi'a, 85 Al-Burooj. Ayat Al-Kursi de la playlist = 1 h (boucle probable).
+- Arbi Ash-Shishani : seule trace trouvée = « Juz Amma » dans un podcast Quran Central ; à rechercher plus tard.
+
+## v1.8 — versions multiples d'une même sourate
+- Données : `rec.vers[n] = [{f:[urls], l:"libellé", d:durée s, p:1 si suite d'une partie}]` (seulement Shishani). `S.k` = version en cours (validée au démarrage). `sources(rec,n,k)`, `load(n,rec,t,autoplay,keepPL,k)`.
+- Liste : la version 0 s'affiche sur la ligne de la sourate, les autres en sous-lignes « ↳ » (classe `.qv`, `data-k`). Lecteur : libellé avant le nom du récitant.
+- Enchaînement : fin d'une version -> version suivante si lecture auto ; les parties d'un même long fichier (p:1) s'enchaînent toujours. « Précédent » revient à la version d'avant.
+- Ordre des versions : sourate entière d'abord, puis extraits par premier verset (le plus long d'abord à égalité).
+- Lot 2 : 23 Al-Muminoon entière, 2 Al-Baqarah entière en 5 parties (~29 min, coupées dans des pauses), extraits 3 (×4), 5, 7, 9 (1-114 en 2 parties), 14, 18, 22, 26, 29, 31 (29-34), 32, 33, 35. Niveau : gain fixe vers -18 LUFS + limiteur (pas de loudnorm dynamique). Données des fichiers : build/shish_batch2.json.
+- Écartés : doublons Ash-Shu'ara 1-159 (version 68 kbps) et At-Tawbah 1-114 (1re copie opus) ; Luqman 1-28 signé « Redouane Ash-Shishani » (autre récitant ?) en attente de la réponse d'Ilian.
+- Taille : audio ~245 Mo (limite GitHub : 25 Mo par fichier envoyé par le site, 1 Go pour un site Pages).
+- v1.8.1 : Luqman 1-28 « Redouane Ash-Shishani » ajouté comme version de la sourate 31 chez Shishani (voix proche, choix d'Ilian), libellé « voix de Redouane Ash-Shishani ».
