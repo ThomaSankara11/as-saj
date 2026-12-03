@@ -43,3 +43,17 @@ Playlists, son de fond (ambiances), minuteur de sommeil, téléchargement hors l
 
 ## v1.3 (3 déc. 2026)
 - Lecteur : quand la liste des sourates est ouverte, la flèche en haut à gauche (#pClose) ferme seulement la liste ; un 2e appui ferme le lecteur. Swipe bas sous la liste = fermer la liste (inchangé). SW cache `assaj-v4`. Test : t6.py.
+
+## v1.4 (3 déc. 2026) — Mahdi ash-Shishani
+- Récitant `shish` (24e) : source Quran Central (podcast gratuit), fichiers nommés `https://podcasts.qurancentral.com/mahdi-ash-shishani/<titre-en-minuscules-avec-tirets>.mp3`. Seul `sourate-ya-sin.mp3` est CONFIRMÉ (F12 par Ilian) ; les 29 autres noms sont déduits des titres de la page -> à valider avec `verif-shishani.html` (page de test à ouvrir sur le PC). 30 sourates entières (champ `files` {n:[urls]} + `only`) ; les extraits (Al-Baqarah 1-141, Al-Imran, At-Tawbah en morceaux, Ayat Al-Kursi, etc.) ne sont PAS intégrés : à prévoir comme rubrique « Extraits ». At-Tawbah « 1 114 » (53 min) ignoré (douteux).
+- « English » dans les titres = traduction écrite seulement (Ilian), pas d'audio anglais.
+- Migration d'état v3 : Shishani épinglé en tête pour les installations existantes. SW cache `assaj-v5`. Tests : t7.py.
+
+## v1.5 (3 déc. 2026) — Omar Bn DiaaAldeen
+- Récitant `omar` (25e) : source way2quran.com, base `https://media.way2quran.com/omar-diaa-al-din/hafs-an-asim/NNN.mp3`, 51 sourates (champ `only`), pas de secours. Adresses lues sur la page du récitant (https://way2quran.com/en/reciters/omar-diaa-al-din) ; à valider avec `verif-omar.html`. Point ouvert : protection éventuelle contre l'accès depuis un autre site (referer) -> à tester sur l'iPhone.
+- Migration d'état v4 : Omar épinglé. SW cache `assaj-v6`. Test : t8.py.
+- Abdul Rahman Mossad : toujours absent (Quran Central 7 fichiers ; chaîne YouTube ~50 sourates, inutilisable pour As-Saj : YouTube ne joue pas écran verrouillé).
+
+## v1.6 (3 déc. 2026) — Abdul Rahman Mossad
+- Récitant `mossad` (26e) : Quran Central, base `https://podcasts.qurancentral.com/abdul-rahman-mossad/NNN.mp3` (adresse de 032 confirmée par Ilian via F12 ; les 6 autres suivent le modèle numéroté, à valider avec `verif-mossad.html`). 7 sourates seulement : 10, 23, 29, 32, 73, 100, 107. Durées Apple : Yunus 14 min, Al-Muminoon 12 min, Al-Muzzammil 6 min -> peut-être partielles (à écouter). Sa chaîne YouTube (~50 sourates) inutilisable (pas de lecture écran verrouillé).
+- Migration d'état v5 : Mossad épinglé. SW cache `assaj-v7`. Test : t9.py.
