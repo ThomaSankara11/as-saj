@@ -292,6 +292,20 @@ body.player-open #tabs,body.player-open #mini,body.player-open #tabMini,body.pla
 .ambvol input{flex:1;accent-color:#fff;height:28px}
 .ambnote{font-size:12.5px;color:var(--muted);text-align:center;padding:2px 18px 6px;line-height:1.4}
 
+/* ---------- hors ligne ---------- */
+#dlbar{position:fixed;z-index:79;left:50%;top:calc(var(--st) + 64px);width:min(calc(100% - 32px),380px);display:flex;align-items:center;gap:10px;padding:10px 8px 13px 16px;border-radius:22px;font-size:13px;font-weight:600;overflow:hidden;
+  transform:translate3d(-50%,-220%,0);opacity:0;transition:transform .45s var(--spring),opacity .25s;pointer-events:none}
+#dlbar.on{transform:translate3d(-50%,0,0);opacity:1;pointer-events:auto}
+#dlbar span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#dlbar button{padding:6px 12px;border-radius:14px;background:rgba(255,255,255,.14);font-size:13px;font-weight:600;flex:none}
+#dlbar i{position:absolute;left:0;bottom:0;height:3px;width:100%;background:var(--accent);transform-origin:0 50%;transform:scaleX(0);transition:transform .2s linear}
+.dlrow{display:flex;align-items:center;gap:4px}
+.dlrow .act{flex:1;min-width:0}
+.dlrow .act>span{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.dlrow .x{width:40px;height:40px;flex:none;border-radius:50%;display:grid;place-items:center;color:#ff453a}
+.dlrow .x:active{background:rgba(255,255,255,.08)}
+.qi .off{width:13px;height:13px;margin-left:6px;vertical-align:-2px;color:var(--accent)}
+
 /* ---------- toast ---------- */
 #toast{position:fixed;z-index:80;left:50%;top:calc(var(--st) + 10px);max-width:calc(100% - 32px);padding:11px 18px;border-radius:22px;font-size:14px;font-weight:600;text-align:center;
   transform:translate3d(-50%,-140%,0);opacity:0;transition:transform .45s var(--spring),opacity .25s;pointer-events:none}
@@ -393,6 +407,8 @@ body.player-open #tabs,body.player-open #mini,body.player-open #tabMini,body.pla
   <symbol id="i-rain" viewBox="0 0 24 24"><path d="M7 14.6a4.3 4.3 0 0 1-.5-8.5 5.7 5.7 0 0 1 10.8 1.4 3.7 3.7 0 0 1 .2 7.1z"/><path d="M8.2 17.4l-1 2.6M12.7 17.4l-1 2.6M17.2 17.4l-1 2.6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></symbol>
   <symbol id="i-drop" viewBox="0 0 24 24"><path d="M12 2.8c3.3 4 6.2 6.9 6.2 10.6a6.2 6.2 0 0 1-12.4 0C5.8 9.700 8.700 6.800 12 2.800z"/></symbol>
   <symbol id="i-wind" viewBox="0 0 24 24"><path d="M3 9h10.2a2.7 2.7 0 1 0-2.700-2.700M3 13h14.400a2.900 2.900 0 1 1-2.900 2.900M3 17h6.500" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-dl" viewBox="0 0 24 24"><path d="M12 4v10m0 0l-4-4m4 4l4-4M5 19h14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12M10.5 11v5M13.5 11v5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-minus" viewBox="0 0 24 24"><path d="M6 12h12" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round"/></symbol>
   <symbol id="i-spk" viewBox="0 0 24 24"><path d="M4 9.500v5h3.600L12.500 19V5L7.600 9.500z"/></symbol>
   <symbol id="i-spk2" viewBox="0 0 24 24"><path d="M4 9.500v5h3.600L12.500 19V5L7.600 9.500z"/><path d="M15.500 8.500a5 5 0 0 1 0 7M18 6a8.600 8.600 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linecap="round"/></symbol>
@@ -450,6 +466,10 @@ body.player-open #tabs,body.player-open #mini,body.player-open #tabMini,body.pla
     <button class="li" id="optAud"><div class="t"><b>Audition des récitants</b><span>Écoute 30 s de chacun, garde ceux que tu aimes</span></div></button>
     <button class="li" id="optManage"><div class="t"><b>Gérer les récitants</b><span>Épingler, masquer, rétablir</span></div></button>
   </div>
+  <div class="glabel">Hors ligne</div>
+  <div class="list">
+    <button class="li" id="optDl"><div class="t"><b>Sourates téléchargées</b><span id="dlSub">Aucune pour l'instant</span></div></button>
+  </div>
   <div class="glabel">Données</div>
   <div class="list">
     <button class="li" id="optBk"><div class="t"><b>Sauvegarder mes données</b><span id="bkSub">Dernière sauvegarde : jamais</span></div></button>
@@ -459,7 +479,7 @@ body.player-open #tabs,body.player-open #mini,body.player-open #tabMini,body.pla
   <div class="glabel">À propos</div>
   <div class="list">
     <div class="li"><div class="t"><b>Sources audio</b><span>mp3quran.net · quranicaudio.com · islamic.network</span></div></div>
-    <div class="li"><div class="t"><b>Version</b><span>As-Saj — v1.11</span></div></div>
+    <div class="li"><div class="t"><b>Version</b><span>As-Saj — v1.12</span></div></div>
   </div>
 </main>
 
@@ -570,6 +590,7 @@ body.player-open #tabs,body.player-open #mini,body.player-open #tabMini,body.pla
 <input id="picIn" type="file" accept="image/*" style="position:fixed;left:-9999px;top:0;width:1px;height:1px;opacity:0" tabindex="-1" aria-hidden="true">
 <div id="sheet" class="glass"><div class="sgrab"><div class="grab"></div></div><div id="sheetBody"></div></div>
 <div id="toast" class="glass"></div>
+<div id="dlbar" class="glass"><span></span><button id="dlCancel">Annuler</button><i></i></div>
 
 <script>
 const SURAHS=[[1,"Al-Fatihah","الفاتحة","L'Ouverture",7,"fatiha opening"],[2,"Al-Baqarah","البقرة","La Vache",286,"baqara cow"],[3,"Ali 'Imran","آل عمران","La Famille d'Imran",200,"imran"],[4,"An-Nisa","النساء","Les Femmes",176,"nisa women"],[5,"Al-Ma'idah","المائدة","La Table servie",120,"maida table"],[6,"Al-An'am","الأنعام","Les Bestiaux",165,"anam cattle"],[7,"Al-A'raf","الأعراف","Les Murailles",206,"araf heights"],[8,"Al-Anfal","الأنفال","Le Butin",75,"anfal spoils"],[9,"At-Tawbah","التوبة","Le Repentir",129,"tawba repentance"],[10,"Yunus","يونس","Jonas",109,"jonah"],[11,"Hud","هود","Houd",123,"hud"],[12,"Yusuf","يوسف","Joseph",111,"joseph"],[13,"Ar-Ra'd","الرعد","Le Tonnerre",43,"raad thunder"],[14,"Ibrahim","إبراهيم","Abraham",52,"abraham"],[15,"Al-Hijr","الحجر","Al-Hijr",99,"hijr"],[16,"An-Nahl","النحل","Les Abeilles",128,"nahl bee"],[17,"Al-Isra","الإسراء","Le Voyage nocturne",111,"isra night journey"],[18,"Al-Kahf","الكهف","La Caverne",110,"kahf cave"],[19,"Maryam","مريم","Marie",98,"mary"],[20,"Taha","طه","Ta-Ha",135,"ta-ha"],[21,"Al-Anbya","الأنبياء","Les Prophètes",112,"anbiya prophets"],[22,"Al-Hajj","الحج","Le Pèlerinage",78,"hajj pilgrimage"],[23,"Al-Mu'minun","المؤمنون","Les Croyants",118,"muminun believers"],[24,"An-Nur","النور","La Lumière",64,"nur light"],[25,"Al-Furqan","الفرقان","Le Discernement",77,"furqan criterion"],[26,"Ash-Shu'ara","الشعراء","Les Poètes",227,"shuara poets"],[27,"An-Naml","النمل","Les Fourmis",93,"naml ant"],[28,"Al-Qasas","القصص","Le Récit",88,"qasas stories"],[29,"Al-'Ankabut","العنكبوت","L'Araignée",69,"ankabut spider"],[30,"Ar-Rum","الروم","Les Romains",60,"rum romans"],[31,"Luqman","لقمان","Louqman",34,"luqman"],[32,"As-Sajdah","السجدة","La Prosternation",30,"sajda prostration"],[33,"Al-Ahzab","الأحزاب","Les Coalisés",73,"ahzab clans"],[34,"Saba","سبأ","Saba",54,"sheba"],[35,"Fatir","فاطر","Le Créateur",45,"originator"],[36,"Ya-Sin","يس","Ya-Sin",83,"yasin yaseen"],[37,"As-Saffat","الصافات","Les Rangés",182,"saffat ranks"],[38,"Sad","ص","Sad",88,"saad"],[39,"Az-Zumar","الزمر","Les Groupes",75,"zumar troops"],[40,"Ghafir","غافر","Le Pardonneur",85,"forgiver mumin"],[41,"Fussilat","فصلت","Les Versets détaillés",54,"fussilat"],[42,"Ash-Shuraa","الشورى","La Consultation",53,"shura consultation"],[43,"Az-Zukhruf","الزخرف","L'Ornement",89,"zukhruf ornaments"],[44,"Ad-Dukhan","الدخان","La Fumée",59,"dukhan smoke"],[45,"Al-Jathiyah","الجاثية","L'Agenouillée",37,"jathiya crouching"],[46,"Al-Ahqaf","الأحقاف","Al-Ahqaf",35,"ahqaf"],[47,"Muhammad","محمد","Muhammad",38,"muhammad"],[48,"Al-Fath","الفتح","La Victoire éclatante",29,"fath victory"],[49,"Al-Hujurat","الحجرات","Les Appartements",18,"hujurat rooms"],[50,"Qaf","ق","Qaf",45,"qaf"],[51,"Adh-Dhariyat","الذاريات","Qui éparpillent",60,"dhariyat winnowing"],[52,"At-Tur","الطور","Le Mont",49,"tur mount"],[53,"An-Najm","النجم","L'Étoile",62,"najm star"],[54,"Al-Qamar","القمر","La Lune",55,"qamar moon"],[55,"Ar-Rahman","الرحمن","Le Tout Miséricordieux",78,"rahman beneficent"],[56,"Al-Waqi'ah","الواقعة","L'Événement",96,"waqia inevitable"],[57,"Al-Hadid","الحديد","Le Fer",29,"hadid iron"],[58,"Al-Mujadila","المجادلة","La Discussion",22,"mujadila pleading"],[59,"Al-Hashr","الحشر","L'Exode",24,"hashr exile"],[60,"Al-Mumtahanah","الممتحنة","L'Éprouvée",13,"mumtahana examined"],[61,"As-Saf","الصف","Le Rang",14,"saff ranks"],[62,"Al-Jumu'ah","الجمعة","Le Vendredi",11,"jumua friday"],[63,"Al-Munafiqun","المنافقون","Les Hypocrites",11,"munafiqun hypocrites"],[64,"At-Taghabun","التغابن","La Grande Perte",18,"taghabun"],[65,"At-Talaq","الطلاق","Le Divorce",12,"talaq divorce"],[66,"At-Tahrim","التحريم","L'Interdiction",12,"tahrim prohibition"],[67,"Al-Mulk","الملك","La Royauté",30,"mulk sovereignty"],[68,"Al-Qalam","القلم","La Plume",52,"qalam pen"],[69,"Al-Haqqah","الحاقة","Celle qui montre la vérité",52,"haqqa reality"],[70,"Al-Ma'arij","المعارج","Les Voies d'ascension",44,"maarij ascending"],[71,"Nuh","نوح","Noé",28,"noah"],[72,"Al-Jinn","الجن","Les Djinns",28,"jinn"],[73,"Al-Muzzammil","المزمل","L'Enveloppé",20,"muzzammil enshrouded"],[74,"Al-Muddaththir","المدثر","Le Revêtu d'un manteau",56,"muddathir cloaked"],[75,"Al-Qiyamah","القيامة","La Résurrection",40,"qiyama resurrection"],[76,"Al-Insan","الإنسان","L'Homme",31,"insan man"],[77,"Al-Mursalat","المرسلات","Les Envoyés",50,"mursalat emissaries"],[78,"An-Naba","النبأ","La Nouvelle",40,"naba tidings"],[79,"An-Nazi'at","النازعات","Les Anges qui arrachent",46,"naziat"],[80,"'Abasa","عبس","Il s'est renfrogné",42,"abasa frowned"],[81,"At-Takwir","التكوير","L'Obscurcissement",29,"takwir overthrowing"],[82,"Al-Infitar","الإنفطار","La Rupture",19,"infitar cleaving"],[83,"Al-Mutaffifin","المطففين","Les Fraudeurs",36,"mutaffifin defrauding"],[84,"Al-Inshiqaq","الإنشقاق","La Déchirure",25,"inshiqaq splitting"],[85,"Al-Buruj","البروج","Les Constellations",22,"buruj constellations"],[86,"At-Tariq","الطارق","L'Astre nocturne",17,"tariq nightcomer"],[87,"Al-A'la","الأعلى","Le Très-Haut",19,"ala most high"],[88,"Al-Ghashiyah","الغاشية","L'Enveloppante",26,"ghashiya overwhelming"],[89,"Al-Fajr","الفجر","L'Aube",30,"fajr dawn"],[90,"Al-Balad","البلد","La Cité",20,"balad city"],[91,"Ash-Shams","الشمس","Le Soleil",15,"shams sun"],[92,"Al-Layl","الليل","La Nuit",21,"layl night"],[93,"Ad-Duhaa","الضحى","Le Jour montant",11,"duha morning"],[94,"Ash-Sharh","الشرح","Le Réconfort",8,"sharh inshirah relief"],[95,"At-Tin","التين","Le Figuier",8,"tin fig"],[96,"Al-'Alaq","العلق","L'Adhérence",19,"alaq clot"],[97,"Al-Qadr","القدر","La Destinée",5,"qadr power"],[98,"Al-Bayyinah","البينة","La Preuve",8,"bayyina evidence"],[99,"Az-Zalzalah","الزلزلة","La Secousse",8,"zalzala earthquake"],[100,"Al-'Adiyat","العاديات","Les Coursiers",11,"adiyat coursers"],[101,"Al-Qari'ah","القارعة","Le Fracas",11,"qaria calamity"],[102,"At-Takathur","التكاثر","La Course aux richesses",8,"takathur rivalry"],[103,"Al-'Asr","العصر","Le Temps",3,"asr time"],[104,"Al-Humazah","الهمزة","Les Calomniateurs",9,"humaza traducer"],[105,"Al-Fil","الفيل","L'Éléphant",5,"fil elephant"],[106,"Quraysh","قريش","Quraych",4,"quraish"],[107,"Al-Ma'un","الماعون","L'Ustensile",7,"maun small kindnesses"],[108,"Al-Kawthar","الكوثر","L'Abondance",3,"kawthar abundance"],[109,"Al-Kafirun","الكافرون","Les Infidèles",6,"kafirun disbelievers"],[110,"An-Nasr","النصر","Le Secours",3,"nasr divine support"],[111,"Al-Masad","المسد","Les Fibres",5,"masad lahab palm fiber"],[112,"Al-Ikhlas","الإخلاص","Le Monothéisme pur",4,"ikhlas sincerity"],[113,"Al-Falaq","الفلق","L'Aube naissante",5,"falaq daybreak"],[114,"An-Nas","الناس","Les Hommes",6,"nas mankind"]];
@@ -837,7 +858,14 @@ function ambCtx() {
 }
 function ambLoad(a) {
   if (AMB.bufs[a.id]) return Promise.resolve(AMB.bufs[a.id]);
-  return fetch(a.f).then(r => { if (!r.ok) throw new Error("http " + r.status); return r.arrayBuffer(); })
+  const url = absUrl(a.f);
+  const fromNet = () => fetch(a.f).then(r => {
+    if (!r.ok) throw new Error("http " + r.status);
+    if (HAS_CACHE) { const keep = r.clone(); caches.open("assaj-amb").then(c => c.put(url, keep)).catch(() => {}); }   // copie pour le mode hors ligne
+    return r.arrayBuffer();
+  });
+  const fromCache = () => HAS_CACHE ? caches.open("assaj-amb").then(c => c.match(url)).then(r => { if (!r) throw new Error("hors ligne"); return r.arrayBuffer(); }) : Promise.reject(new Error("hors ligne"));
+  return fromNet().catch(fromCache)
     .then(ab => new Promise((res, rej) => AMB.ctx.decodeAudioData(ab, res, rej)))
     .then(b => (AMB.bufs[a.id] = b));
 }
@@ -922,6 +950,206 @@ function ambUnlockNow() { const c = ambCtx(); if (c && c.state !== "running") { 
 document.addEventListener("visibilitychange", () => { if (!document.hidden) ambSoon(); });
 
 /* =========================================================
+   1c. HORS LIGNE — sourates téléchargées
+   Les fichiers sont gardés dans le Cache Storage « assaj-audio » (clé = adresse du fichier) ;
+   la liste (récitant, sourate, taille) est dans localStorage « assaj.dl » — volontairement hors sauvegarde.
+   À la lecture, une sourate téléchargée est servie sous forme de blob: (pas de requête réseau).
+   ========================================================= */
+const OFF_CACHE = "assaj-audio", DL_KEY = "assaj.dl";
+const HAS_CACHE = typeof caches !== "undefined" && !!caches.open;
+const DL = (() => { try { const d = JSON.parse(localStorage.getItem(DL_KEY) || "{}"); return d && typeof d === "object" && !Array.isArray(d) ? d : {}; } catch (e) { return {}; } })();
+const absUrl = u => { try { return new URL(u, location.href).href; } catch (e) { return u; } };
+function dlSave() { try { localStorage.setItem(DL_KEY, JSON.stringify(DL)); } catch (e) {} }
+const fmtMo = b => b >= 1073741824 ? (b / 1073741824).toFixed(1).replace(".", ",") + " Go" : (b >= 10485760 ? String(Math.round(b / 1048576)) : Math.max(.1, b / 1048576).toFixed(1).replace(".", ",")) + " Mo";
+const verUrls = (rec, n, k) => sources(rec, n, k).map(absUrl);
+const verDl = (rec, n, k) => verUrls(rec, n, k).find(u => DL[u]) || null;
+/* une « sourate » à télécharger = une version + ses parties suivantes (ex. Al-Baqarah en 5 parties) */
+function chain(rec, n, k) {
+  let a = k; while (a > 0) { const i = vInfo(rec, n, a); if (i && i.p) a--; else break; }
+  const out = [a]; for (let j = a + 1; ; j++) { const i = vInfo(rec, n, j); if (i && i.p) out.push(j); else break; }
+  return out;
+}
+const chainDl = (rec, n, k) => { const c = chain(rec, n, k), got = c.filter(j => verDl(rec, n, j)).length; return got === 0 ? 0 : got === c.length ? 2 : 1; };   // 0 rien · 1 partiel · 2 complet
+function dlGroups() {
+  const g = new Map();
+  for (const m of Object.values(DL)) {
+    const rec = recGet(m.r); if (!rec) continue;
+    const a = chain(rec, m.n, m.k)[0], key = m.r + ":" + m.n + ":" + a;
+    const x = g.get(key) || { r: m.r, n: m.n, k: a, s: 0, t: 0 };
+    x.s += m.s || 0; x.t = Math.max(x.t, m.t || 0); g.set(key, x);
+  }
+  return [...g.values()].sort((a, b) => b.t - a.t);
+}
+function dlSummary() { const g = dlGroups(); if (!g.length) return "Aucune pour l'instant"; return g.length + " sourate" + (g.length > 1 ? "s" : "") + " · " + fmtMo(g.reduce((a, x) => a + x.s, 0)); }
+
+/* lecture : copie hors ligne -> blob: (les 3 dernières restent en mémoire) */
+const BLOBS = new Map();
+async function offBlob(key) {
+  if (BLOBS.has(key)) return BLOBS.get(key);
+  try {
+    const c = await caches.open(OFF_CACHE), r = await c.match(key);
+    if (!r) return null;
+    const b = await r.blob();
+    const url = URL.createObjectURL(b.type === "audio/mpeg" ? b : new Blob([b], { type: "audio/mpeg" }));
+    BLOBS.set(key, url);
+    while (BLOBS.size > 3) { const [k0, u0] = BLOBS.entries().next().value; BLOBS.delete(k0); if (audio.src !== u0) URL.revokeObjectURL(u0); }
+    return url;
+  } catch (e) { return null; }
+}
+let srcTok = 0;
+function applySrc(i, then) {                       // met la source i de srcList dans <audio> (copie hors ligne si elle existe)
+  const u = srcList[i], key = absUrl(u), tok = ++srcTok;
+  const go = src => { if (tok !== srcTok) return; audio.src = src; setRate(); if (then) then(); };
+  if (!HAS_CACHE || !DL[key]) { go(u); return; }
+  const memo = BLOBS.get(key); if (memo) { go(memo); return; }
+  offBlob(key).then(b => { if (!b) { delete DL[key]; dlSave(); renderDlMarks(); } go(b || u); });
+}
+
+/* téléchargement : une file, un fichier à la fois */
+let DLQ = [], DLJOB = null, DLRES = { ok: 0, fail: 0, why: "", cancel: false }, DLSHEET = false, dlBarT = 0, dlPersist = false;
+function dlEnqueue(rec, n, k, silent) {
+  if (!HAS_CACHE) { toast("Le téléchargement marche dans l'appli installée (pas dans cet aperçu)", 3600); return false; }
+  const ks = chain(rec, n, k).filter(j => !verDl(rec, n, j));
+  if (!ks.length) { if (!silent) toast("Déjà disponible hors ligne"); return false; }
+  let added = 0;
+  ks.forEach(j => { if (!DLQ.some(x => x.r === rec.id && x.n === n && x.k === j) && !(DLJOB && DLJOB.r === rec.id && DLJOB.n === n && DLJOB.k === j)) { DLQ.push({ r: rec.id, n, k: j }); added++; } });
+  if (!DLJOB) DLRES = { ok: 0, fail: 0, why: "", cancel: false };
+  dlPump();
+  return added > 0;
+}
+function dlBar(force) {
+  const el = $("#dlbar"), j = DLJOB;
+  if (!j) { el.classList.remove("on"); return; }
+  const now = performance.now(); if (!force && now - dlBarT < 150) return; dlBarT = now;
+  const pct = j.tot ? Math.min(99, Math.round(j.got / j.tot * 100)) + " %" : fmtMo(j.got);
+  el.querySelector("span").textContent = `Téléchargement · ${sur(j.n)[1]} · ${pct}` + (DLQ.length ? ` (+${DLQ.length})` : "");
+  el.querySelector("i").style.transform = `scaleX(${j.tot ? Math.min(1, j.got / j.tot) : 0})`;
+  el.classList.add("on");
+}
+function dlWhy(e) {
+  if (e && e.name === "QuotaExceededError") return "l'appareil n'a plus de place";
+  if (!navigator.onLine) return "pas de connexion";
+  if (e && /^http/.test(e.message || "")) return "le serveur a répondu " + e.message.slice(5);
+  return "le serveur de ce récitant n'autorise pas le téléchargement";
+}
+async function dlOne(rec, job) {
+  const urls = verUrls(rec, job.n, job.k); let last = null;
+  const cache = await caches.open(OFF_CACHE);
+  for (const u of urls) {
+    try {
+      const same = new URL(u).origin === location.origin;
+      const res = await fetch(u, { mode: same ? "same-origin" : "cors", cache: "no-store", signal: job.ac.signal });
+      if (!res.ok || res.status !== 200) throw new Error("http " + res.status);
+      const tot = res.headers.get("content-encoding") ? 0 : (+res.headers.get("content-length") || 0);
+      job.tot = tot; job.got = 0; dlBar(true);
+      let size = 0;
+      if (res.body && res.body.getReader) {
+        const rd = res.body.getReader();
+        const stream = new ReadableStream({
+          async pull(ctl) { const { done, value } = await rd.read(); if (done) { ctl.close(); return; } size += value.length; job.got = size; dlBar(); ctl.enqueue(value); },
+          cancel(why) { return rd.cancel(why); }
+        });
+        await cache.put(u, new Response(stream, { status: 200, headers: { "Content-Type": "audio/mpeg" } }));
+      } else { const b = await res.blob(); size = b.size; await cache.put(u, new Response(b, { status: 200, headers: { "Content-Type": "audio/mpeg" } })); }
+      if (tot && size !== tot) { await cache.delete(u).catch(() => {}); throw new Error("incomplet"); }
+      DL[u] = { r: rec.id, n: job.n, k: job.k, s: size, t: Date.now() }; dlSave();
+      if (!dlPersist) { dlPersist = true; try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch (x) {} }
+      return;
+    } catch (e) {
+      try { await cache.delete(u); } catch (x) {}
+      if (e && e.name === "AbortError") throw e;
+      if (e && e.name === "QuotaExceededError") throw e;
+      last = e;
+    }
+  }
+  throw last || new Error("aucune source");
+}
+async function dlPump() {
+  if (DLJOB) return;
+  const job = DLQ.shift();
+  if (!job) {
+    dlBar(true);
+    const R = DLRES;
+    if (R.cancel) toast("Téléchargement annulé");
+    else if (R.fail) toast(`${R.fail} téléchargement${R.fail > 1 ? "s" : ""} impossible${R.fail > 1 ? "s" : ""} : ${R.why}`, 5200);
+    else if (R.ok) toast(R.ok === 1 ? "Téléchargée : disponible hors ligne" : R.ok + " fichiers téléchargés : disponibles hors ligne", 3400);
+    DLRES = { ok: 0, fail: 0, why: "", cancel: false };
+    return;
+  }
+  DLJOB = Object.assign({ ac: new AbortController(), got: 0, tot: 0 }, job);
+  dlBar(true);
+  try { await dlOne(recById(job.r), DLJOB); DLRES.ok++; }
+  catch (e) {
+    if (e && e.name === "AbortError") DLRES.cancel = true;
+    else { DLRES.fail++; DLRES.why = dlWhy(e); if (e && e.name === "QuotaExceededError") DLQ.length = 0; }
+  }
+  DLJOB = null; renderDlMarks(); dlPump();
+}
+$("#dlCancel").addEventListener("click", () => { DLQ.length = 0; if (DLJOB) DLJOB.ac.abort(); });
+
+async function dlDelete(rec, n, k) {
+  const c = HAS_CACHE ? await caches.open(OFF_CACHE) : null;
+  for (const j of chain(rec, n, k)) for (const u of verUrls(rec, n, j)) if (DL[u]) {
+    if (c) await c.delete(u).catch(() => {});
+    const b = BLOBS.get(u); if (b) { BLOBS.delete(u); if (audio.src !== b) URL.revokeObjectURL(b); }
+    delete DL[u];
+  }
+  dlSave(); renderDlMarks();
+}
+async function dlClear() {
+  try { if (HAS_CACHE) await caches.delete(OFF_CACHE); } catch (e) {}
+  for (const [u, b] of BLOBS) if (audio.src !== b) { URL.revokeObjectURL(b); BLOBS.delete(u); }
+  Object.keys(DL).forEach(k => delete DL[k]); dlSave(); renderDlMarks(); toast("Téléchargements supprimés");
+}
+function dlFavs() {
+  let c = 0;
+  S.fav2.forEach(key => { const [r, n] = key.split(":"), rec = recGet(r); if (rec && avail(rec, +n) && dlEnqueue(rec, +n, 0, true)) c++; });
+  if (c) toast("Téléchargement de " + c + " sourate" + (c > 1 ? "s" : "") + " : laisse l'appli ouverte", 3600); else toast("Tes favoris sont déjà tous téléchargés");
+}
+/* au démarrage : on oublie les fichiers que l'iPhone a pu retirer du cache, et les restes d'un téléchargement interrompu */
+async function dlReconcile() {
+  if (!HAS_CACHE) return;
+  try {
+    const c = await caches.open(OFF_CACHE), keys = (await c.keys()).map(r => r.url); let ch = false;
+    for (const u of Object.keys(DL)) if (!keys.includes(u)) { delete DL[u]; ch = true; }
+    if (!DLJOB) for (const u of keys) if (!DL[u]) await c.delete(u);
+    if (ch) { dlSave(); renderDlMarks(); }
+  } catch (e) {}
+}
+function renderDlMarks() {                          // rafraîchit tout ce qui montre l'état « hors ligne »
+  qRec = null; renderNow(); renderSettings();
+  if (DLSHEET && $("#sheet").classList.contains("on")) dlSheet();
+}
+async function dlSheet() {
+  DLSHEET = true;
+  const g = dlGroups(), tot = g.reduce((a, x) => a + x.s, 0);
+  let room = "";
+  try { if (navigator.storage && navigator.storage.estimate) { const e = await navigator.storage.estimate(); if (e.quota) room = " · il reste environ " + fmtMo(Math.max(0, e.quota - (e.usage || 0))) + " de place"; } } catch (x) {}
+  if (!DLSHEET) return;
+  const rows = g.map(x => {
+    const rec = recById(x.r), c = chain(rec, x.n, x.k), lab = c.length > 1 ? c.length + " parties" : vLab(rec, x.n, x.k), key = x.r + ":" + x.n + ":" + x.k;
+    return `<div class="dlrow"><button class="act" data-a="p:${key}">${avatar(rec, 40)}<span>${esc(sur(x.n)[1])}<small>${esc(rec.name)}${lab ? " · " + esc(lab) : ""} · ${fmtMo(x.s)}</small></span></button><button class="x" data-a="d:${key}" aria-label="Supprimer"><svg class="i"><use href="#i-trash"/></svg></button></div>`;
+  }).join("");
+  const nf = S.fav2.filter(k => { const [r, n] = k.split(":"), rec = recGet(r); return rec && avail(rec, +n) && chainDl(rec, +n, 0) !== 2; }).length;
+  openSheet(`<div class="sh-title">Sourates téléchargées</div>
+    ${rows || `<div class="ambnote" style="padding:6px 6px 12px">Aucune pour l'instant. Dans le lecteur, touche « ⋯ » puis « Télécharger pour l'écouter hors ligne ».</div>`}
+    ${nf ? `<button class="act" data-a="favs"><svg class="i"><use href="#i-dl"/></svg><span>Télécharger mes favoris<small>${nf} sourate${nf > 1 ? "s" : ""} pas encore sur l'appareil</small></span></button>` : ""}
+    ${g.length ? `<button class="act danger" data-a="all"><svg class="i"><use href="#i-trash"/></svg><span>Tout supprimer</span></button>` : ""}
+    <div class="ambnote">${g.length ? "Espace utilisé : " + fmtMo(tot) : "Aucun espace utilisé"}${room}. Ces fichiers restent sur cet appareil (ils ne sont pas dans la sauvegarde).</div>
+    <button class="act" data-a="__ok" style="justify-content:center">Terminé</button>`,
+    a => {
+      if (a === "__ok") { closeSheet(); return; }
+      if (a === "favs") { closeSheet(); setTimeout(() => confirmSheet(`Télécharger ${nf} sourate${nf > 1 ? "s" : ""} de tes favoris ? Laisse l'appli ouverte pendant ce temps.`, "Télécharger", dlFavs), 250); return; }
+      if (a === "all") { closeSheet(); setTimeout(() => confirmSheet("Supprimer toutes les sourates téléchargées de cet appareil ?", "Tout supprimer", dlClear), 250); return; }
+      const [t, r, n, k] = a.split(":"), rec = recGet(r); if (!rec) return;
+      if (t === "p") { closeSheet(); if (load(+n, r, 0, true, false, +k)) openPlayer(true); }
+      if (t === "d") dlDelete(rec, +n, +k).then(() => toast("Supprimée de l'appareil"));
+    });
+}
+$("#optDl").addEventListener("click", dlSheet);
+setTimeout(dlReconcile, 1500);
+
+/* =========================================================
    2. MOTEUR AUDIO
    Un seul élément <audio> réutilisé (indispensable sur iPhone).
    Chaîne de secours : mp3quran → quranicaudio → islamic.network
@@ -950,9 +1178,8 @@ function load(n, recId, startAt = 0, autoplay = true, keepPL = false, k = 0) {
   if (!keepPL) PL = null;
   S.n = n; S.k = k; S.rec = rec.id; S.t = startAt; save();
   srcList = sources(rec, n, k); srcIdx = 0; pendingSeek = startAt; loaded = true;
-  audio.src = srcList[0];
   setRate();
-  if (autoplay) play();
+  applySrc(0, autoplay ? () => play() : null);        // copie hors ligne si elle existe, sinon le réseau comme avant
   renderNow(); updateMediaSession();
   return true;
 }
@@ -970,12 +1197,18 @@ function togglePlay() { (!loaded || audio.paused) ? play() : audio.pause(); }
 
 audio.addEventListener("error", () => {
   if (!loaded || !audio.getAttribute("src")) return;
+  if (String(audio.src).startsWith("blob:")) {          // copie hors ligne illisible : on l'oublie et on repasse par le réseau
+    const key = srcList[srcIdx] && absUrl(srcList[srcIdx]);
+    if (key && DL[key]) { delete DL[key]; BLOBS.delete(key); dlSave(); renderDlMarks(); }
+    pendingSeek = pendingSeek || audio.currentTime || 0;
+    applySrc(srcIdx, () => audio.play().catch(() => {}));
+    return;
+  }
   if (srcIdx < srcList.length - 1) {
     srcIdx++;
     const keep = pendingSeek || audio.currentTime || 0;
     pendingSeek = keep;
-    audio.src = srcList[srcIdx]; setRate();
-    audio.play().catch(() => {});
+    applySrc(srcIdx, () => audio.play().catch(() => {}));
   } else {
     if (AUD) { audFail(); return; }
     /* plus aucune source : on arrête proprement, on garde la position,
@@ -985,7 +1218,7 @@ audio.addEventListener("error", () => {
     audio.pause(); audio.removeAttribute("src"); try { audio.load(); } catch (e) {}
     S.t = keep; save(true);
     setLoading(false); renderPlayState();
-    toast(IN_FRAME ? "Aperçu : le son marchera dans la version installée" : "Audio indisponible. Vérifie ta connexion ou change de récitant.", 3600);
+    toast(IN_FRAME ? "Aperçu : le son marchera dans la version installée" : !navigator.onLine ? "Pas de connexion : cette sourate n'est pas téléchargée." : "Audio indisponible. Vérifie ta connexion ou change de récitant.", 3600);
   }
 });
 audio.addEventListener("loadedmetadata", () => {
@@ -1120,7 +1353,7 @@ function renderNow() {
   const vl = vLab(r, S.n, S.k);
   $("#miniT").textContent = `${s[0]}. ${s[1]}` + (vl ? " · " + vl : "");
   $("#pT").textContent = s[1];
-  $("#pS").textContent = vl ? vl + " · " + r.name : r.name;
+  $("#pS").textContent = (vl ? vl + " · " + r.name : r.name) + (chainDl(r, S.n, S.k) === 2 ? " · Hors ligne" : "");
   $("#artbox").style.background = grad(r.name);
   $("#artbox").innerHTML = `<div class="ar">${s[2]}</div><small>Sourate ${s[0]} · ${esc(s[3])}</small>`;
   const fav = isFav(S.rec, S.n);
@@ -1244,8 +1477,9 @@ function qiHTML(s, rec) {
   const na = !avail(rec, s[0]), V = !na && VS(rec, s[0]);
   const sub = (k) => { const i = V[k], d = i.d ? " · " + fmtMin(i.d) : ""; return i.l ? esc(i.l) + d : esc(s[3]) + " · " + s[4] + " versets" + d; };
   const pl = `<span class="pl"><svg class="i"><use href="#i-play"/></svg></span>`;
-  let h = `<button class="qi${na ? " na" : ""}" data-n="${s[0]}" data-k="0"><div class="n">${s[0]}</div><div class="t"><b>${esc(s[1])} <span class="ar">(${s[2]})</span></b><span>${na ? "Non disponible pour ce récitant" : V ? sub(0) : esc(s[3]) + " · " + s[4] + " versets"}</span></div>${pl}</button>`;
-  if (V) for (let k = 1; k < V.length; k++) h += `<button class="qi qv" data-n="${s[0]}" data-k="${k}"><div class="n">↳</div><div class="t"><b>${esc(s[1])}</b><span>${sub(k)}</span></div>${pl}</button>`;
+  const off = k => !na && verDl(rec, s[0], k) ? `<svg class="i off"><use href="#i-dl"/></svg>` : "";
+  let h = `<button class="qi${na ? " na" : ""}" data-n="${s[0]}" data-k="0"><div class="n">${s[0]}</div><div class="t"><b>${esc(s[1])} <span class="ar">(${s[2]})</span>${off(0)}</b><span>${na ? "Non disponible pour ce récitant" : V ? sub(0) : esc(s[3]) + " · " + s[4] + " versets"}</span></div>${pl}</button>`;
+  if (V) for (let k = 1; k < V.length; k++) h += `<button class="qi qv" data-n="${s[0]}" data-k="${k}"><div class="n">↳</div><div class="t"><b>${esc(s[1])}${off(k)}</b><span>${sub(k)}</span></div>${pl}</button>`;
   return h;
 }
 function renderQueue(filter = "") {
@@ -1381,7 +1615,7 @@ function openSheet(html, onClick) {
   $("#sheet").classList.add("on"); $("#scrim").classList.add("on");
   $("#sheetBody").onclick = e => { const b = e.target.closest("[data-a]"); if (b) onClick(b.dataset.a, b); };
 }
-function closeSheet() { $("#sheet").classList.remove("on"); $("#scrim").classList.remove("on"); if (AMB.preview) { AMB.preview = false; ambSoon(); } }
+function closeSheet() { DLSHEET = false; $("#sheet").classList.remove("on"); $("#scrim").classList.remove("on"); if (AMB.preview) { AMB.preview = false; ambSoon(); } }
 $("#scrim").addEventListener("click", closeSheet);
 (function dragSheet() {
   const sh = $("#sheet"), g = sh.querySelector(".sgrab"); let y0 = 0, dy = 0, on = false;
@@ -1468,11 +1702,19 @@ $("#pAir").addEventListener("click", () => {
   if (audio.webkitShowPlaybackTargetPicker) { try { audio.webkitShowPlaybackTargetPicker(); return; } catch (e) {} }
   toast("AirPlay : utilise le centre de contrôle de l'iPhone");
 });
-$("#pMore").addEventListener("click", () => openSheet(`
+$("#pMore").addEventListener("click", () => { const rec = recById(S.rec), st = chainDl(rec, S.n, S.k); openSheet(`
+  <button class="act" data-a="dl"><svg class="i"><use href="#i-${st === 2 ? "trash" : "dl"}"/></svg><span>${st === 2 ? "Disponible hors ligne ✓" : st === 1 ? "Terminer le téléchargement" : "Télécharger pour l'écouter hors ligne"}<small>${st === 2 ? "Touche pour la supprimer de l'appareil" : esc(sur(S.n)[1]) + " · " + esc(rec.name)}</small></span></button>
   <button class="act" data-a="rec"><svg class="i"><use href="#i-person"/></svg><span>Changer de récitant<small>${esc(recById(S.rec).name)}</small></span></button>
   <button class="act" data-a="list"><svg class="i"><use href="#i-list"/></svg><span>Liste des sourates</span></button>
   <button class="act" data-a="sleep"><svg class="i"><use href="#i-moon"/></svg><span>Minuteur de sommeil<small>Étape 2</small></span></button>`,
-  a => { closeSheet(); if (a === "rec") setTimeout(reciterPicker, 250); if (a === "list") openQueue(true); if (a === "sleep") soon("Le minuteur"); }));
+  a => {
+    closeSheet();
+    if (a === "dl") {
+      if (st === 2) setTimeout(() => confirmSheet("Supprimer cette sourate de l'appareil ?", "Supprimer", () => dlDelete(rec, S.n, S.k).then(() => toast("Supprimée de l'appareil"))), 250);
+      else if (dlEnqueue(rec, S.n, S.k)) toast("Téléchargement lancé : laisse l'appli ouverte", 3200);
+    }
+    if (a === "rec") setTimeout(reciterPicker, 250); if (a === "list") openQueue(true); if (a === "sleep") soon("Le minuteur");
+  }); });
 let qT = 0; $("#qq").addEventListener("input", () => { clearTimeout(qT); qT = setTimeout(() => renderQueue($("#qq").value), 120); });
 let sT = 0; $("#q").addEventListener("input", () => { clearTimeout(sT); sT = setTimeout(renderSearch, 120); });
 $("#q").addEventListener("keydown", e => { if (e.key === "Enter") e.target.blur(); });
@@ -1481,6 +1723,7 @@ $("#segGoal").addEventListener("click", e => { const b = e.target.closest("butto
 $("#optReset").addEventListener("click", () => confirmSheet("Effacer toutes les statistiques d'écoute ?", "Effacer", () => { S.stats = {}; save(true); renderStats(); toast("Statistiques effacées"); }));
 function renderSettings() {
   $("#swAuto").classList.toggle("on", S.autoNext);
+  $("#dlSub").textContent = dlSummary();
   $("#bkSub").textContent = S.lastBk ? "Dernière sauvegarde : " + new Date(S.lastBk).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" }) : "Dernière sauvegarde : jamais";
   $("#segGoal").innerHTML = [10, 15, 30, 60].map(g => `<button data-g="${g}" class="${S.goal === g ? "on" : ""}">${g}</button>`).join("");
 }
