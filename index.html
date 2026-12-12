@@ -275,6 +275,23 @@ body.player-open #tabs,body.player-open #mini,body.player-open #tabMini,body.pla
 #crZoom{width:min(calc(100vw - 64px),340px);margin:14px 0 6px;accent-color:#fff}
 .cr-hint{font-size:13px;color:var(--muted);text-align:center;max-width:320px;line-height:1.4}
 
+
+/* ---------- son de fond ---------- */
+.ambgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:2px 2px 8px}
+.ambt{position:relative;display:flex;flex-direction:column;align-items:center;gap:8px;padding:13px 4px 11px;border-radius:22px;font-size:14px;font-weight:600;text-align:center}
+.ambt .ic{width:54px;height:54px;border-radius:50%;background:#fff;color:#16171f;display:grid;place-items:center;transition:opacity .2s}
+.ambt .ic .i{width:27px;height:27px}
+.ambt.on{background:rgba(255,255,255,.14)}
+.ambt .ck{position:absolute;top:9px;right:12px;width:20px;height:20px;border-radius:50%;background:#fff;color:#111;display:none;place-items:center}
+.ambt .ck .i{width:12px;height:12px}
+.ambt.on .ck{display:grid}
+.ambt.ld .ic{opacity:.45;animation:ambp 1s ease-in-out infinite}
+@keyframes ambp{50%{opacity:.9}}
+.ambvol{display:flex;align-items:center;gap:12px;padding:8px 14px 6px;color:var(--muted)}
+.ambvol .i{width:22px;height:22px;flex:none}
+.ambvol input{flex:1;accent-color:#fff;height:28px}
+.ambnote{font-size:12.5px;color:var(--muted);text-align:center;padding:2px 18px 6px;line-height:1.4}
+
 /* ---------- toast ---------- */
 #toast{position:fixed;z-index:80;left:50%;top:calc(var(--st) + 10px);max-width:calc(100% - 32px);padding:11px 18px;border-radius:22px;font-size:14px;font-weight:600;text-align:center;
   transform:translate3d(-50%,-140%,0);opacity:0;transition:transform .45s var(--spring),opacity .25s;pointer-events:none}
@@ -373,6 +390,12 @@ body.player-open #tabs,body.player-open #mini,body.player-open #tabMini,body.pla
   <symbol id="i-wave" viewBox="0 0 24 24"><path d="M3 10v4M7 7v10M11 4v16M15 8v8M19 6v12" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
   <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.6A8.5 8.5 0 0 1 9.4 4a8.5 8.5 0 1 0 10.6 10.6z"/></symbol>
   <symbol id="i-flame" viewBox="0 0 24 24"><path d="M12 2.5c.8 3.4 5.5 5.6 5.5 11a5.5 5.5 0 0 1-11 0c0-2.6 1.4-4.2 2.4-5.2.2 1.8 1.1 2.7 2 3-.4-3.5.3-6.3 1.1-8.8z"/></symbol>
+  <symbol id="i-rain" viewBox="0 0 24 24"><path d="M7 14.6a4.3 4.3 0 0 1-.5-8.5 5.7 5.7 0 0 1 10.8 1.4 3.7 3.7 0 0 1 .2 7.1z"/><path d="M8.2 17.4l-1 2.6M12.7 17.4l-1 2.6M17.2 17.4l-1 2.6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></symbol>
+  <symbol id="i-drop" viewBox="0 0 24 24"><path d="M12 2.8c3.3 4 6.2 6.9 6.2 10.6a6.2 6.2 0 0 1-12.4 0C5.8 9.700 8.700 6.800 12 2.800z"/></symbol>
+  <symbol id="i-wind" viewBox="0 0 24 24"><path d="M3 9h10.2a2.7 2.7 0 1 0-2.700-2.700M3 13h14.400a2.900 2.900 0 1 1-2.900 2.900M3 17h6.500" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-minus" viewBox="0 0 24 24"><path d="M6 12h12" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round"/></symbol>
+  <symbol id="i-spk" viewBox="0 0 24 24"><path d="M4 9.500v5h3.600L12.500 19V5L7.600 9.500z"/></symbol>
+  <symbol id="i-spk2" viewBox="0 0 24 24"><path d="M4 9.500v5h3.600L12.500 19V5L7.600 9.500z"/><path d="M15.500 8.500a5 5 0 0 1 0 7M18 6a8.600 8.600 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linecap="round"/></symbol>
 </svg>
 
 <div id="bg"></div>
@@ -434,7 +457,7 @@ body.player-open #tabs,body.player-open #mini,body.player-open #tabMini,body.pla
   <div class="glabel">À propos</div>
   <div class="list">
     <div class="li"><div class="t"><b>Sources audio</b><span>mp3quran.net · quranicaudio.com · islamic.network</span></div></div>
-    <div class="li"><div class="t"><b>Version</b><span>As-Saj — v1.9.3</span></div></div>
+    <div class="li"><div class="t"><b>Version</b><span>As-Saj — v1.10</span></div></div>
   </div>
 </main>
 
@@ -560,7 +583,7 @@ const IN_FRAME = (() => { try { return window.self !== window.top; } catch (e) {
 if (IN_FRAME) document.documentElement.classList.add("inframe");
 
 const S = Object.assign({
-  rec: "afs", n: 1, k: 0, t: 0, speed: 1, favs: [], fav2: [], pin: [], hid: [], v: 0, autoNext: true, repeat: false, goal: 15, stats: {}, srv: null
+  rec: "afs", n: 1, k: 0, t: 0, speed: 1, favs: [], fav2: [], pin: [], hid: [], v: 0, autoNext: true, repeat: false, goal: 15, stats: {}, srv: null, amb: "", ambVol: .6
 }, (() => { try { return JSON.parse(localStorage.getItem(KEY) || localStorage.getItem("tilawa.v1")) || {}; } catch (e) { return {}; } })());
 let saveTimer = 0;
 function save(now) {
@@ -786,6 +809,116 @@ function toast(msg, ms = 2600) { const t = $("#toast"); t.textContent = msg; t.c
 const soon = what => toast(what + " arrive à l'étape 2 ✨");
 
 /* =========================================================
+   1b. SON DE FOND  (Web Audio : seul moyen de régler le volume sur iPhone)
+   Les fichiers sont des boucles « périodiques » : [pre, pre+L] se répète sans coupure.
+   Le son accompagne la récitation (démarre/s'arrête avec elle) ; ajouter un son = ajouter une ligne ici + un mp3.
+   ========================================================= */
+const AMBS = [
+  { id: "pluie",    name: "Pluie",        ic: "#i-rain",  f: "audio/ambiance/pluie.mp3",    L: 100.0 },
+  { id: "feu",      name: "Feu",          ic: "#i-flame", f: "audio/ambiance/feu.mp3",      L: 115.6 },
+  { id: "feupluie", name: "Feu & pluie",  ic: "#i-flame", f: "audio/ambiance/feupluie.mp3", L: 145.5 },
+  { id: "riviere",  name: "Rivière",      ic: "#i-drop",  f: "audio/ambiance/riviere.mp3",  L: 112.0 },
+  { id: "nuit",     name: "Nuit désert",  ic: "#i-moon",  f: "audio/ambiance/nuit.mp3",     L: 46.0 },
+  { id: "vent",     name: "Vent",         ic: "#i-wind",  synth: true }
+];
+const AMB_PRE = 0.5, WIND_TRIM = 0.64;
+const AMB = { ctx: null, master: null, node: null, gain: null, cur: "", bufs: {}, req: 0, preview: false, loading: "", t: 0, idle: 0 };
+const ambGain = () => { const v = Math.min(1, Math.max(0, +S.ambVol)); return v * v; };
+function ambCtx() {
+  if (AMB.ctx) return AMB.ctx;
+  const C = window.AudioContext || window.webkitAudioContext; if (!C) return null;
+  try { AMB.ctx = new C(); } catch (e) { return null; }
+  AMB.master = AMB.ctx.createGain(); AMB.master.gain.value = 0; AMB.master.connect(AMB.ctx.destination);
+  AMB.ctx.onstatechange = () => { if (AMB.ctx.state !== "running") ambSoon(); };
+  return AMB.ctx;
+}
+function ambLoad(a) {
+  if (AMB.bufs[a.id]) return Promise.resolve(AMB.bufs[a.id]);
+  return fetch(a.f).then(r => { if (!r.ok) throw new Error("http " + r.status); return r.arrayBuffer(); })
+    .then(ab => new Promise((res, rej) => AMB.ctx.decodeAudioData(ab, res, rej)))
+    .then(b => (AMB.bufs[a.id] = b));
+}
+function ambWind(ctx, out) {                            // vent synthétisé : bruit grave filtré, modulé lentement (aucun fichier)
+  const sr = ctx.sampleRate, len = sr * 8, X = sr * 2, b = ctx.createBuffer(2, len, sr);
+  for (let c = 0; c < 2; c++) {
+    const d = b.getChannelData(c); let l = 0;
+    for (let i = 0; i < len; i++) { l = (l + .02 * (Math.random() * 2 - 1)) / 1.02; d[i] = l * 3.2; }
+    for (let i = 0; i < X; i++) { const t = i / X; d[i] = d[i] * Math.sin(t * Math.PI / 2) + d[len - X + i] * Math.cos(t * Math.PI / 2); }   // boucle sans clic
+  }
+  const src = ctx.createBufferSource(); src.buffer = b; src.loop = true; src.loopStart = 0; src.loopEnd = (len - X) / sr;
+  const lp = ctx.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 420; lp.Q.value = .8;
+  const g = ctx.createGain(); g.gain.value = .6 * WIND_TRIM;
+  const o1 = ctx.createOscillator(), d1 = ctx.createGain(); o1.frequency.value = .06; d1.gain.value = 230; o1.connect(d1); d1.connect(lp.frequency);
+  const o2 = ctx.createOscillator(), d2 = ctx.createGain(); o2.frequency.value = .095; d2.gain.value = .3 * WIND_TRIM; o2.connect(d2); d2.connect(g.gain);
+  src.connect(lp); lp.connect(g); g.connect(out);
+  src.start(0); o1.start(0); o2.start(0);
+  return { stop() { [src, o1, o2].forEach(n => { try { n.stop(); } catch (e) {} }); } };
+}
+function ambKill(old) {
+  if (!old || !old.node) return;
+  const ctx = AMB.ctx; try { old.gain.gain.setTargetAtTime(0, ctx.currentTime, .2); } catch (e) {}
+  setTimeout(() => { try { old.node.stop(); } catch (e) {} try { old.gain.disconnect(); } catch (e) {} }, 1600);
+}
+async function ambSet(id, keep) {                       // choisit un son ("" = aucun)
+  const my = ++AMB.req;
+  if (!keep) { S.amb = id || ""; save(); }
+  ambKill({ node: AMB.node, gain: AMB.gain }); AMB.node = AMB.gain = null; AMB.cur = ""; AMB.loading = "";
+  renderAmb();
+  if (!id) { ambApply(); return; }
+  const a = AMBS.find(x => x.id === id), ctx = ambCtx();
+  if (!a || !ctx) { if (!ctx) toast("Son de fond non pris en charge ici"); return; }
+  try { if (ctx.state !== "running") await ctx.resume(); } catch (e) {}
+  const gn = ctx.createGain(); gn.gain.value = 0; gn.connect(AMB.master); let node;
+  try {
+    if (a.synth) node = ambWind(ctx, gn);
+    else {
+      AMB.loading = id; renderAmb();
+      const buf = await ambLoad(a); if (my !== AMB.req) { try { gn.disconnect(); } catch (e) {} return; }
+      const s = ctx.createBufferSource(); s.buffer = buf; s.loop = true; s.loopStart = AMB_PRE; s.loopEnd = AMB_PRE + a.L;
+      s.connect(gn); s.start(0, AMB_PRE); node = s;
+    }
+  } catch (e) { if (my === AMB.req) { AMB.loading = ""; renderAmb(); toast("Impossible de charger ce son. Vérifie ta connexion."); } return; }
+  if (my !== AMB.req) { try { node.stop(); } catch (e) {} try { gn.disconnect(); } catch (e) {} return; }
+  AMB.node = node; AMB.gain = gn; AMB.cur = id; AMB.loading = "";
+  gn.gain.setTargetAtTime(1, ctx.currentTime, .5);
+  renderAmb(); ambApply();
+}
+function ambApply() {                                   // volume général : actif seulement quand la récitation joue (ou pendant l'essai dans la feuille)
+  const ctx = AMB.ctx; if (!ctx || !AMB.master) return;
+  const should = !!S.amb && (AMB.preview || (loaded && !audio.paused));
+  clearTimeout(AMB.idle);
+  if (should) { if (ctx.state !== "running") { try { ctx.resume(); } catch (e) {} } }
+  else AMB.idle = setTimeout(() => { if (ctx.state === "running") try { ctx.suspend(); } catch (e) {} }, 10 * 60 * 1000);
+  try { AMB.master.gain.setTargetAtTime(should ? ambGain() : 0, ctx.currentTime, should ? .35 : .5); } catch (e) {}
+}
+function ambSoon() { clearTimeout(AMB.t); AMB.t = setTimeout(ambApply, 180); }
+function renderAmb() {
+  const p = $("#pAmb"), a = AMBS.find(x => x.id === S.amb);
+  p.classList.toggle("on", !!a);
+  p.innerHTML = `<svg class="i" style="width:18px;height:18px"><use href="${a ? a.ic : "#i-wave"}"/></svg>${a ? esc(a.name) : "Son de fond"}`;
+  document.querySelectorAll(".ambt").forEach(b => { b.classList.toggle("on", (b.dataset.a || "") === (S.amb || "")); b.classList.toggle("ld", !!b.dataset.a && b.dataset.a === AMB.loading); });
+}
+function ambSheet() {
+  const tile = (id, name, ic) => `<button class="ambt press" data-a="${id}"><span class="ic"><svg class="i"><use href="${ic}"/></svg></span>${esc(name)}<span class="ck"><svg class="i"><use href="#i-check"/></svg></span></button>`;
+  openSheet(`<div class="sh-title">Son de fond</div>
+    <div class="ambgrid">${tile("", "Aucun son", "#i-minus")}${AMBS.map(a => tile(a.id, a.name, a.ic)).join("")}</div>
+    <div class="ambvol"><svg class="i"><use href="#i-spk"/></svg><input id="ambRange" type="range" min="0" max="100" step="1" value="${Math.round(S.ambVol * 100)}" aria-label="Volume du son de fond"><svg class="i"><use href="#i-spk2"/></svg></div>
+    <div class="ambnote">Le son accompagne la récitation et s'arrête avec elle. Ici, tu l'écoutes tout de suite pour régler le volume.</div>
+    <button class="act" data-a="__ok" style="justify-content:center">Terminé</button>`,
+    a => { if (a === "__ok") { closeSheet(); return; } ambUnlockNow(); ambSet(a); });
+  AMB.preview = true; renderAmb();
+  $("#ambRange").addEventListener("input", e => { S.ambVol = e.target.value / 100; save(); ambApply(); });
+  ambUnlockNow(); ambApply();
+}
+function ambUnlockNow() { const c = ambCtx(); if (c && c.state !== "running") { try { c.resume(); } catch (e) {} } }
+/* premier appui de la session : on (re)lance le son choisi la dernière fois, puis le contexte audio est « débloqué » par le geste */
+["click", "touchend"].forEach(ev => document.addEventListener(ev, () => {
+  if (!S.amb) return;
+  if (!AMB.node && !AMB.loading) ambSet(S.amb, true); else ambUnlockNow();
+}, { capture: true, passive: true }));
+document.addEventListener("visibilitychange", () => { if (!document.hidden) ambSoon(); });
+
+/* =========================================================
    2. MOTEUR AUDIO
    Un seul élément <audio> réutilisé (indispensable sur iPhone).
    Chaîne de secours : mp3quran → quranicaudio → islamic.network
@@ -973,6 +1106,7 @@ function renderPlayState() {
   $("#pPlay").setAttribute("aria-label", playing ? "Pause" : "Lecture");
   $("#player").classList.toggle("paused", !playing);
   if ("mediaSession" in navigator) try { navigator.mediaSession.playbackState = playing ? "playing" : "paused"; } catch (e) {}
+  ambSoon();
 }
 function renderNow() {
   const s = sur(S.n), r = recById(S.rec);
@@ -1244,7 +1378,7 @@ function openSheet(html, onClick) {
   $("#sheet").classList.add("on"); $("#scrim").classList.add("on");
   $("#sheetBody").onclick = e => { const b = e.target.closest("[data-a]"); if (b) onClick(b.dataset.a, b); };
 }
-function closeSheet() { $("#sheet").classList.remove("on"); $("#scrim").classList.remove("on"); }
+function closeSheet() { $("#sheet").classList.remove("on"); $("#scrim").classList.remove("on"); if (AMB.preview) { AMB.preview = false; ambSoon(); } }
 $("#scrim").addEventListener("click", closeSheet);
 (function dragSheet() {
   const sh = $("#sheet"), g = sh.querySelector(".sgrab"); let y0 = 0, dy = 0, on = false;
@@ -1310,7 +1444,8 @@ $("#pNext").addEventListener("click", next);
 $("#pPrev").addEventListener("click", prev);
 $("#pList").addEventListener("click", () => openQueue());
 $("#pReciter").addEventListener("click", reciterPicker);
-$("#pAmb").addEventListener("click", () => soon("Le son de fond"));
+$("#pAmb").addEventListener("click", ambSheet);
+renderAmb();
 $("#pTafsir").addEventListener("click", () => soon("Le texte du Coran"));
 $("#pSpeed").addEventListener("click", () => { const v = [1, 1.25, 1.5, 0.75]; S.speed = v[(v.indexOf(S.speed) + 1) % v.length]; setRate(); save(); renderNow(); updatePosition(); });
 const toggleRepeat = () => { S.repeat = !S.repeat; save(); renderNow(); toast(S.repeat ? "Répétition de la sourate activée" : "Répétition désactivée"); };
