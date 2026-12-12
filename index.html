@@ -171,13 +171,26 @@ body.collapsed #mini{bottom:calc(var(--db) + 1px);left:74px;right:74px}
 body.player-open #tabs,body.player-open #mini,body.player-open #tabMini,body.player-open #searchMini{opacity:0;pointer-events:none}
 
 /* ---------- lecteur plein écran ---------- */
-#player{position:fixed;inset:0;z-index:40;display:flex;flex-direction:column;
-  background:linear-gradient(180deg,#05070f 0%,#060a1c 38%,#0b2475 74%,#2a63f0 100%);
+@property --h{syntax:"<number>";inherits:true;initial-value:215}
+@property --h2{syntax:"<number>";inherits:true;initial-value:250}
+#player{position:fixed;inset:0;z-index:40;display:flex;flex-direction:column;--h:215;--h2:250;
+  background:linear-gradient(180deg,#03050c 0%,#040817 50%,#061031 100%);
+  transition:transform .5s var(--ease),visibility 0s .5s,--h 1.4s,--h2 1.4s;
   transform:translate3d(0,100%,0);visibility:hidden;
-  transition:transform .5s var(--ease),visibility 0s .5s;
   padding:calc(var(--st) + 6px) 18px calc(var(--sb) + 10px)}
-#player.open{transform:none;visibility:visible;transition:transform .5s var(--ease),visibility 0s}
+#player.open{transform:none;visibility:visible;transition:transform .5s var(--ease),visibility 0s,--h 1.4s,--h2 1.4s}
 #player.drag{transition:none}
+/* fond animé : de grandes lueurs floues qui dérivent lentement, teintées par la couleur du récitant */
+#aura{position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none;contain:strict}
+#aura i{position:absolute;left:50%;top:50%;width:var(--s);height:var(--s);margin:calc(var(--s) / -2) 0 0 calc(var(--s) / -2);border-radius:50%;
+  background:radial-gradient(circle,var(--c) 0%,transparent 68%);will-change:transform;
+  transform:translate3d(var(--x0),var(--y0),0) scale(var(--k0));animation:drift var(--d) ease-in-out infinite alternate}
+@keyframes drift{from{transform:translate3d(var(--x0),var(--y0),0) scale(var(--k0))}to{transform:translate3d(var(--x1),var(--y1),0) scale(var(--k1))}}
+#aura i:nth-child(1){--s:min(150vw,760px);--c:hsla(222,95%,50%,.92);--x0:-22vw;--y0:40vh;--k0:1;--x1:16vw;--y1:31vh;--k1:1.16;--d:19s}
+#aura i:nth-child(2){--s:min(130vw,680px);--c:hsla(var(--h),95%,54%,.8);--x0:30vw;--y0:47vh;--k0:.95;--x1:-12vw;--y1:36vh;--k1:1.2;--d:23s;animation-delay:-7s}
+#aura i:nth-child(3){--s:min(110vw,560px);--c:hsla(var(--h2),100%,60%,.34);--x0:-28vw;--y0:6vh;--k0:.9;--x1:20vw;--y1:-5vh;--k1:1.2;--d:27s;animation-delay:-11s}
+#aura i:nth-child(4){--s:min(100vw,520px);--c:hsla(212,100%,62%,.78);--x0:8vw;--y0:54vh;--k0:.9;--x1:-20vw;--y1:46vh;--k1:1.25;--d:17s;animation-delay:-4s}
+#player.paused #aura i,#player:not(.open) #aura i,#player.q #aura i{animation-play-state:paused}
 .grab{width:38px;height:5px;border-radius:3px;background:rgba(255,255,255,.35);margin:2px auto 10px}
 #dragZone,#art,.sgrab{touch-action:none}
 .sgrab{padding:10px 0 6px}.sgrab .grab{margin:0 auto}
@@ -185,11 +198,16 @@ body.player-open #tabs,body.player-open #mini,body.player-open #tabMini,body.pla
 .ptop .sp{flex:1}
 .pstage{flex:1;position:relative;min-height:0;margin:14px 0 10px}
 #art{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;transition:opacity .3s,transform .45s var(--ease)}
-.artbox{width:min(76vw,320px,100%);aspect-ratio:1;max-height:100%;border-radius:30px;position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;
-  box-shadow:0 24px 60px rgba(0,0,0,.5);transition:transform .5s var(--spring)}
-.artbox .ar{font-size:min(17vw,72px);line-height:1.1;text-shadow:0 2px 20px rgba(0,0,0,.35)}
-.artbox small{font-size:14px;opacity:.85;margin-top:8px;font-weight:600}
-#player.paused .artbox{transform:scale(.88)}
+.artbox{width:min(86vw,360px,100%);aspect-ratio:1;max-height:100%;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;
+  transition:transform .6s var(--spring),opacity .4s}
+.artbox::before{content:"";position:absolute;left:50%;top:50%;width:92%;height:92%;margin:-46% 0 0 -46%;border-radius:50%;pointer-events:none;
+  background:radial-gradient(circle,hsla(var(--h),100%,62%,.34) 0%,transparent 66%);animation:halo 8s ease-in-out infinite alternate}
+@keyframes halo{from{transform:scale(.9);opacity:.75}to{transform:scale(1.12);opacity:1}}
+#player.paused .artbox::before,#player:not(.open) .artbox::before{animation-play-state:paused}
+.artbox .ar{position:relative;max-width:100%;font-size:min(21vw,92px);line-height:1.3;color:#fff;
+  text-shadow:0 0 26px hsla(var(--h),100%,72%,.65),0 0 72px hsla(var(--h),100%,62%,.4),0 2px 14px rgba(0,0,0,.28)}
+.artbox small{position:relative;font-size:14px;letter-spacing:.2px;color:rgba(255,255,255,.78);margin-top:10px;font-weight:600;text-shadow:0 1px 10px rgba(0,0,0,.4)}
+#player.paused .artbox{transform:scale(.9)}
 /* feuille « Continuer la lecture » */
 #queue{position:absolute;inset:0;border-radius:26px;display:flex;flex-direction:column;overflow:hidden;
   opacity:0;transform:translateY(24px) scale(.96);transform-origin:50% 100%;pointer-events:none;
@@ -479,7 +497,7 @@ body.player-open #tabs,body.player-open #mini,body.player-open #tabMini,body.pla
   <div class="glabel">À propos</div>
   <div class="list">
     <div class="li"><div class="t"><b>Sources audio</b><span>mp3quran.net · quranicaudio.com · islamic.network</span></div></div>
-    <div class="li"><div class="t"><b>Version</b><span>As-Saj — v1.12</span></div></div>
+    <div class="li"><div class="t"><b>Version</b><span>As-Saj — v1.13</span></div></div>
   </div>
 </main>
 
@@ -510,6 +528,7 @@ body.player-open #tabs,body.player-open #mini,body.player-open #tabMini,body.pla
 
 <!-- ===================== LECTEUR ===================== -->
 <section id="player" class="paused" aria-label="Lecteur">
+  <div id="aura" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
   <div id="dragZone">
     <div class="grab"></div>
     <div class="ptop">
@@ -1354,7 +1373,7 @@ function renderNow() {
   $("#miniT").textContent = `${s[0]}. ${s[1]}` + (vl ? " · " + vl : "");
   $("#pT").textContent = s[1];
   $("#pS").textContent = (vl ? vl + " · " + r.name : r.name) + (chainDl(r, S.n, S.k) === 2 ? " · Hors ligne" : "");
-  $("#artbox").style.background = grad(r.name);
+  { const ps = $("#player").style, h0 = hue(r.name); ps.setProperty("--h", h0); ps.setProperty("--h2", (h0 + 35) % 360); }
   $("#artbox").innerHTML = `<div class="ar">${s[2]}</div><small>Sourate ${s[0]} · ${esc(s[3])}</small>`;
   const fav = isFav(S.rec, S.n);
   $("#pFav").classList.toggle("on", fav);
