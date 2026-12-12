@@ -121,3 +121,10 @@ Playlists, son de fond (ambiances), minuteur de sommeil, téléchargement hors l
 - Pour ajouter un son : mp3 → `mk.py` (ligne SRC) → ligne dans `AMBS`. Sons souhaités non fournis : vagues (et pas de grillons pour l'instant).
 - À confirmer sur iPhone : le son de fond continue écran verrouillé et reprend à la pause/lecture (Web Audio + élément audio) ; sinon plan B = second élément `<audio>` (volume non réglable sur iOS).
 - sw.js CACHE `assaj-v17`. Tests : t19 (23).
+
+## v1.11 — Sauvegarde / restauration des données
+- Réglages → Données : « Sauvegarder mes données » (feuille : « Enregistrer un fichier » via Web Share avec fichier `As-Saj-sauvegarde-AAAA-MM-JJ.json` — essai .json puis .txt, secours = téléchargement ; « Copier le texte » = JSON dans le presse-papiers) et « Restaurer une sauvegarde » (choisir un fichier `#bkIn` OU coller le texte dans `#bkTxt`). Dernière sauvegarde : `S.lastBk`.
+- Contenu : `{app:"as-saj", format:1, date, v1:S, pics:PICS}` → tout `assaj.v1` (rec, n, k, t, vitesse, fav2, pin, hid, autoNext, repeat, goal, stats, amb, ambVol, hintDrag, lastBk…) + `assaj.pics` (photos JPEG 256 px des récitants).
+- Restauration : `bkParse` (vérifie app==="as-saj", pics en data:image jpeg/png < 600 Ko), `bkAsk` (confirmation avec résumé favoris/récitants/photos), puis écrit localStorage et recharge ; `RESTORING=true` bloque `save()` (sinon la sauvegarde auto écraserait les données restaurées). Les migrations `S.v` s'appliquent normalement au rechargement.
+- Utile pour : réinstallation, nouvel iPhone, passer de Safari à l'appli installée (mémoires séparées), donner sa configuration à quelqu'un. Pas de sauvegarde automatique/cloud (impossible sans serveur).
+- Raccourci clavier Espace ignoré aussi dans un TEXTAREA. sw.js CACHE `assaj-v18`. Tests : t20 (21).

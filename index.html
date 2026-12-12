@@ -452,12 +452,14 @@ body.player-open #tabs,body.player-open #mini,body.player-open #tabMini,body.pla
   </div>
   <div class="glabel">Données</div>
   <div class="list">
+    <button class="li" id="optBk"><div class="t"><b>Sauvegarder mes données</b><span id="bkSub">Dernière sauvegarde : jamais</span></div></button>
+    <button class="li" id="optRestore"><div class="t"><b>Restaurer une sauvegarde</b><span>Depuis un fichier ou un texte copié</span></div></button>
     <button class="li" id="optReset"><div class="t"><b style="color:#ff453a">Réinitialiser les statistiques</b></div></button>
   </div>
   <div class="glabel">À propos</div>
   <div class="list">
     <div class="li"><div class="t"><b>Sources audio</b><span>mp3quran.net · quranicaudio.com · islamic.network</span></div></div>
-    <div class="li"><div class="t"><b>Version</b><span>As-Saj — v1.10</span></div></div>
+    <div class="li"><div class="t"><b>Version</b><span>As-Saj — v1.11</span></div></div>
   </div>
 </main>
 
@@ -564,6 +566,7 @@ body.player-open #tabs,body.player-open #mini,body.player-open #tabMini,body.pla
   <input type="range" id="crZoom" min="1" max="4" step="0.01" value="1" aria-label="Zoom">
   <p class="cr-hint">Glisse la photo pour la placer dans le rond. Pince avec deux doigts ou utilise le curseur pour zoomer.</p>
 </div>
+<input id="bkIn" type="file" accept=".json,.txt,application/json,text/plain" hidden>
 <input id="picIn" type="file" accept="image/*" style="position:fixed;left:-9999px;top:0;width:1px;height:1px;opacity:0" tabindex="-1" aria-hidden="true">
 <div id="sheet" class="glass"><div class="sgrab"><div class="grab"></div></div><div id="sheetBody"></div></div>
 <div id="toast" class="glass"></div>
@@ -585,10 +588,10 @@ if (IN_FRAME) document.documentElement.classList.add("inframe");
 const S = Object.assign({
   rec: "afs", n: 1, k: 0, t: 0, speed: 1, favs: [], fav2: [], pin: [], hid: [], v: 0, autoNext: true, repeat: false, goal: 15, stats: {}, srv: null, amb: "", ambVol: .6
 }, (() => { try { return JSON.parse(localStorage.getItem(KEY) || localStorage.getItem("tilawa.v1")) || {}; } catch (e) { return {}; } })());
-let saveTimer = 0;
+let saveTimer = 0, RESTORING = false;
 function save(now) {
   clearTimeout(saveTimer);
-  const go = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+  const go = () => { if (RESTORING) return; try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
   now ? go() : (saveTimer = setTimeout(go, 400));
 }
 const recById = id => RECITERS.find(r => r.id === id) || RECITERS[0];
@@ -1478,9 +1481,77 @@ $("#segGoal").addEventListener("click", e => { const b = e.target.closest("butto
 $("#optReset").addEventListener("click", () => confirmSheet("Effacer toutes les statistiques d'écoute ?", "Effacer", () => { S.stats = {}; save(true); renderStats(); toast("Statistiques effacées"); }));
 function renderSettings() {
   $("#swAuto").classList.toggle("on", S.autoNext);
+  $("#bkSub").textContent = S.lastBk ? "Dernière sauvegarde : " + new Date(S.lastBk).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" }) : "Dernière sauvegarde : jamais";
   $("#segGoal").innerHTML = [10, 15, 30, 60].map(g => `<button data-g="${g}" class="${S.goal === g ? "on" : ""}">${g}</button>`).join("");
 }
-document.addEventListener("keydown", e => { if (e.target.tagName === "INPUT") return; if (e.code === "Space") { e.preventDefault(); togglePlay(); } if (e.key === "Escape") { closeSheet(); openPlayer(false); } });
+document.addEventListener("keydown", e => { if (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA") return; if (e.code === "Space") { e.preventDefault(); togglePlay(); } if (e.key === "Escape") { closeSheet(); openPlayer(false); } });
+
+/* =========================================================
+   4c. SAUVEGARDE / RESTAURATION des données (réglages, favoris, ordre, photos, volume, position)
+   Tout est dans le téléphone (localStorage) : le fichier .json permet de tout retrouver après une réinstallation
+   ou de passer de Safari à l'appli installée (mémoires séparées).
+   ========================================================= */
+function bkJson() {
+  S.lastBk = Date.now(); save(true);
+  return JSON.stringify({ app: "as-saj", format: 1, date: new Date().toISOString(), v1: S, pics: PICS });
+}
+function bkName(ext) { const d = new Date(), z = n => String(n).padStart(2, "0"); return `As-Saj-sauvegarde-${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())}.${ext}`; }
+async function bkExportFile() {
+  const json = bkJson(); renderSettings();
+  for (const [ext, type] of [["json", "application/json"], ["txt", "text/plain"]]) {
+    const file = new File([json], bkName(ext), { type });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      try { await navigator.share({ files: [file], title: "Sauvegarde As-Saj" }); toast("Sauvegarde prête : garde le fichier en lieu sûr", 3600); return; }
+      catch (e) { if (e && e.name === "AbortError") return; }
+    }
+  }
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([json], { type: "application/json" })); a.download = bkName("json");
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  toast("Fichier de sauvegarde créé", 3200);
+}
+async function bkCopy() {
+  const json = bkJson(); renderSettings();
+  try { await navigator.clipboard.writeText(json); toast("Sauvegarde copiée : colle-la dans une note ou un message", 3600); }
+  catch (e) { toast("Copie impossible : utilise « Enregistrer un fichier »", 3600); }
+}
+function bkParse(txt) {
+  let d; try { d = JSON.parse(String(txt).trim()); } catch (e) { return null; }
+  if (!d || d.app !== "as-saj" || !d.v1 || typeof d.v1 !== "object" || Array.isArray(d.v1)) return null;
+  const pics = {};
+  if (d.pics && typeof d.pics === "object") for (const [k, v] of Object.entries(d.pics)) if (typeof v === "string" && /^data:image\/(jpeg|png);base64,/.test(v) && v.length < 600000) pics[k] = v;
+  return { v1: d.v1, pics, date: d.date };
+}
+function bkAsk(txt) {
+  const b = bkParse(txt);
+  if (!b) { toast("Ce n'est pas une sauvegarde As-Saj", 3400); return; }
+  const v = b.v1, nf = (v.fav2 || []).length, np = (v.pin || []).length, ni = Object.keys(b.pics).length;
+  const when = b.date ? new Date(b.date).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" }) : "";
+  confirmSheet(`Restaurer la sauvegarde${when ? " du " + when : ""} ? (${nf} favori${nf > 1 ? "s" : ""}, ${np} récitant${np > 1 ? "s" : ""} épinglé${np > 1 ? "s" : ""}, ${ni} photo${ni > 1 ? "s" : ""}). Les données de cet appareil seront remplacées.`, "Restaurer", () => {
+    RESTORING = true; try { audio.pause(); } catch (e) {}
+    try { localStorage.setItem(KEY, JSON.stringify(b.v1)); localStorage.setItem("assaj.pics", JSON.stringify(b.pics)); }
+    catch (e) { RESTORING = false; toast("Restauration impossible (mémoire pleine ?)", 3600); return; }
+    toast("Sauvegarde restaurée…", 1500); setTimeout(() => location.reload(), 900);
+  });
+}
+$("#optBk").addEventListener("click", () => openSheet(`<div class="sh-title">Sauvegarder mes données</div>
+  <div class="ambnote">Favoris, ordre des récitants, photos, volume du son de fond, position et statistiques.</div>
+  <button class="act" data-a="file"><svg class="i"><use href="#i-share"/></svg><span>Enregistrer un fichier<small>Fichiers, AirDrop, Messages, Mail…</small></span></button>
+  <button class="act" data-a="copy"><svg class="i"><use href="#i-list"/></svg><span>Copier le texte<small>À coller dans une note ou un message à toi-même</small></span></button>`,
+  a => { closeSheet(); if (a === "file") bkExportFile(); if (a === "copy") bkCopy(); }));
+$("#optRestore").addEventListener("click", () => openSheet(`<div class="sh-title">Restaurer une sauvegarde</div>
+  <button class="act" data-a="pick"><svg class="i"><use href="#i-more"/></svg><span>Choisir un fichier<small>Le fichier .json enregistré avant</small></span></button>
+  <div class="ambnote" style="padding-top:10px">Ou colle ici le texte copié :</div>
+  <textarea id="bkTxt" rows="3" placeholder="Colle la sauvegarde ici" style="width:100%;border-radius:13px;background:rgba(118,118,128,.24);padding:10px 12px;font-size:16px;font-family:inherit;color:#fff;resize:none"></textarea>
+  <button class="act" data-a="txt" style="justify-content:center;margin-top:8px">Restaurer depuis le texte</button>`,
+  a => {
+    if (a === "pick") { closeSheet(); $("#bkIn").click(); return; }
+    if (a === "txt") { const v = $("#bkTxt").value; closeSheet(); setTimeout(() => bkAsk(v), 300); }
+  }));
+$("#bkIn").addEventListener("change", e => {
+  const f = e.target.files && e.target.files[0]; e.target.value = ""; if (!f) return;
+  if (f.size > 8e6) { toast("Fichier trop gros pour une sauvegarde As-Saj", 3400); return; }
+  const r = new FileReader(); r.onload = () => setTimeout(() => bkAsk(r.result), 250); r.onerror = () => toast("Lecture du fichier impossible", 3200); r.readAsText(f);
+});
 
 /* =========================================================
    4b. RÉCITANTS : audition, épingler, masquer
