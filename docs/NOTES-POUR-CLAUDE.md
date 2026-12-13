@@ -150,3 +150,9 @@ Playlists, son de fond (ambiances), minuteur de sommeil, téléchargement hors l
 - Demande d'Ilian : quand la liste « Continuer la lecture » est ouverte, poser le doigt sur l'en-tête (titre, boutons mélanger/répéter, et barre de recherche) et glisser vers le bas la referme ; glisser vers le haut sur la pochette / le titre de la sourate l'ouvre (inchangé).
 - `swipeForList` : zones = `#player .meta`, `#art`, `#queue .qhead`, `#qsearch` ; `touch-action:none` sur `.qhead` et `#qsearch`. Un glissement qui part d'un bouton ferme la liste sans déclencher le bouton (`suppressClick`). Glisser dans la liste elle-même fait toujours défiler.
 - Tests : t23 (10). sw.js inchangé (assaj-v19).
+
+## v1.15 — Playlists
+- `S.pls=[{id,name,items:["rec:n",…]}]` dans `assaj.v1` (donc inclus dans la sauvegarde). Au premier lancement (si `S.pls` n'est pas un tableau) : 5 playlists vides (Concentration & Travail, Mode Sommeil, Les plus belles récitations, Douaa & Roqya, Récitations émouvantes). Nettoyage au chargement : récitant valide, sourate 1–114, doublons retirés.
+- Onglet Playlists : tuile Favoris + playlists + tuile « Nouvelle playlist ». Page `#plView` : Mélanger / Jouer / ⋯ (Renommer, Supprimer), liste avec ⊖ pour retirer. Lecture via `playFavs(items, idx, shuffle)` (même file `PL` que Favoris).
+- Ajout : lecteur ⋯ › « Ajouter à une playlist » (`plAddSheet`, bascule la sourate en cours, reste ouverte, « Nouvelle playlist » crée et ajoute).
+- Pas encore : réorganisation par glisser. Test : `test/t24.py` (33 contrôles). sw.js inchangé (assaj-v19).

@@ -311,6 +311,12 @@ body.player-open #tabs,body.player-open #mini,body.player-open #tabMini,body.pla
 .ambvol input{flex:1;accent-color:#fff;height:28px}
 .ambnote{font-size:12.5px;color:var(--muted);text-align:center;padding:2px 18px 6px;line-height:1.4}
 
+/* ---------- playlists ---------- */
+.tile small.tc{display:block;font-size:12px;font-weight:600;opacity:.75;margin-top:3px}
+.tile.tnew{background:rgba(255,255,255,.05);border:1.5px dashed rgba(255,255,255,.28);align-items:center;justify-content:center;flex-direction:column;gap:8px;text-align:center;font-size:15px;color:var(--muted)}
+.tile.tnew svg{width:30px;height:30px}
+.unfav.plrm{color:var(--muted)}
+.plinput{display:block;width:100%;height:50px;border-radius:14px;background:rgba(118,118,128,.24);padding:0 14px;font-size:17px;margin:0 0 10px;color:#fff;border:0;outline:0}
 /* ---------- hors ligne ---------- */
 #dlbar{position:fixed;z-index:79;left:50%;top:calc(var(--st) + 64px);width:min(calc(100% - 32px),380px);display:flex;align-items:center;gap:10px;padding:10px 8px 13px 16px;border-radius:22px;font-size:13px;font-weight:600;overflow:hidden;
   transform:translate3d(-50%,-220%,0);opacity:0;transition:transform .45s var(--spring),opacity .25s;pointer-events:none}
@@ -428,6 +434,7 @@ body.player-open #tabs,body.player-open #mini,body.player-open #tabMini,body.pla
   <symbol id="i-wind" viewBox="0 0 24 24"><path d="M3 9h10.2a2.7 2.7 0 1 0-2.700-2.700M3 13h14.400a2.900 2.900 0 1 1-2.900 2.900M3 17h6.500" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
   <symbol id="i-dl" viewBox="0 0 24 24"><path d="M12 4v10m0 0l-4-4m4 4l4-4M5 19h14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-trash" viewBox="0 0 24 24"><path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12M10.5 11v5M13.5 11v5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></symbol>
   <symbol id="i-minus" viewBox="0 0 24 24"><path d="M6 12h12" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round"/></symbol>
   <symbol id="i-spk" viewBox="0 0 24 24"><path d="M4 9.500v5h3.600L12.500 19V5L7.600 9.500z"/></symbol>
   <symbol id="i-spk2" viewBox="0 0 24 24"><path d="M4 9.500v5h3.600L12.500 19V5L7.600 9.500z"/><path d="M15.500 8.500a5 5 0 0 1 0 7M18 6a8.600 8.600 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linecap="round"/></symbol>
@@ -498,7 +505,7 @@ body.player-open #tabs,body.player-open #mini,body.player-open #tabMini,body.pla
   <div class="glabel">À propos</div>
   <div class="list">
     <div class="li"><div class="t"><b>Sources audio</b><span>mp3quran.net · quranicaudio.com · islamic.network</span></div></div>
-    <div class="li"><div class="t"><b>Version</b><span>As-Saj — v1.14</span></div></div>
+    <div class="li"><div class="t"><b>Version</b><span>As-Saj — v1.15</span></div></div>
   </div>
 </main>
 
@@ -587,6 +594,17 @@ body.player-open #tabs,body.player-open #mini,body.player-open #tabMini,body.pla
   <div class="pad" id="favList" style="margin-top:14px"></div>
 </section>
 
+<section id="plView" class="page hide-scroll" aria-label="Playlist">
+  <button class="circle-btn press back" id="plBack" aria-label="Retour"><svg class="i" style="transform:rotate(90deg)"><use href="#i-down"/></svg></button>
+  <div class="hero">
+    <div class="bigic" id="plIc"><svg class="i"><use href="#i-list"/></svg></div>
+    <h2 id="plTitle"></h2>
+    <p id="plSub"></p>
+    <div class="btns"><button class="circle-btn press" id="plShuffle" aria-label="Aléatoire"><svg class="i"><use href="#i-shuffle"/></svg></button><button class="btn-play press" id="plPlay"><svg class="i"><use href="#i-play"/></svg>Jouer</button><button class="circle-btn press" id="plMore" aria-label="Options"><svg class="i"><use href="#i-more"/></svg></button></div>
+  </div>
+  <div class="pad" id="plList" style="margin-top:22px"></div>
+</section>
+
 <!-- ===================== AUDITION ===================== -->
 <section id="aud" aria-label="Audition des récitants">
   <div class="aud-top"><button class="circle-btn press" data-aud="close" aria-label="Fermer"><svg class="i"><use href="#i-x"/></svg></button><div class="aud-count" id="audCount"></div><div style="width:40px"></div></div>
@@ -627,7 +645,7 @@ const IN_FRAME = (() => { try { return window.self !== window.top; } catch (e) {
 if (IN_FRAME) document.documentElement.classList.add("inframe");
 
 const S = Object.assign({
-  rec: "afs", n: 1, k: 0, t: 0, speed: 1, favs: [], fav2: [], pin: [], hid: [], v: 0, autoNext: true, repeat: false, goal: 15, stats: {}, srv: null, amb: "", ambVol: .6
+  rec: "afs", n: 1, k: 0, t: 0, speed: 1, favs: [], fav2: [], pin: [], hid: [], v: 0, autoNext: true, repeat: false, goal: 15, stats: {}, srv: null, amb: "", ambVol: .6, pls: null
 }, (() => { try { return JSON.parse(localStorage.getItem(KEY) || localStorage.getItem("tilawa.v1")) || {}; } catch (e) { return {}; } })());
 let saveTimer = 0, RESTORING = false;
 function save(now) {
@@ -639,7 +657,7 @@ const recById = id => RECITERS.find(r => r.id === id) || RECITERS[0];
 if (!RECITERS.some(r => r.id === S.rec)) S.rec = "afs";
 if (!(S.n >= 1 && S.n <= 114)) S.n = 1;
 let AUD = null, PL = null;                          // audition en cours / liste de lecture en cours
-let favOpen = false, favMode = "all", qRec = null;
+let favOpen = false, favMode = "all", qRec = null, plOpen = false, plCur = null;
 const recGet = id => RECITERS.find(r => r.id === id);
 if ((S.v || 0) < 2) {                               // migration : favoris par sourate -> favoris récitant + sourate
   S.fav2 = (S.favs || []).map(n => S.rec + ":" + n);
@@ -653,6 +671,10 @@ if ((S.v || 0) < 5) { if (!S.pin.includes("mossad") && !S.hid.includes("mossad")
 if ((S.v || 0) < 6) { if (!S.pin.includes("arbi") && !S.hid.includes("arbi")) S.pin.push("arbi"); S.v = 6; save(true); }   // v1.9 : Arbi ash-Shishani rejoint les récitants épinglés
 S.pin = S.pin.filter(id => recGet(id)); S.hid = S.hid.filter(id => recGet(id));
 S.fav2 = S.fav2.filter(k => { const [r, n] = k.split(":"); return recGet(r) && +n >= 1 && +n <= 114; });
+/* v1.15 : playlists personnelles { id, name, items:["récitant:sourate", …] } ; les cinq premières sont celles de l'ancienne maquette (vides au départ) */
+const PL_SEED = [["d1", "Concentration & Travail"], ["d2", "Mode Sommeil"], ["d3", "Les plus belles récitations"], ["d4", "Douaa & Roqya"], ["d5", "Récitations émouvantes"]];
+if (!Array.isArray(S.pls)) { S.pls = PL_SEED.map(([id, name]) => ({ id, name, items: [] })); save(true); }
+S.pls = S.pls.filter(p => p && p.id && typeof p.name === "string").map(p => ({ id: String(p.id), name: p.name.slice(0, 40), items: [...new Set((Array.isArray(p.items) ? p.items : []).filter(k => { if (typeof k !== "string") return false; const [r, n] = k.split(":"); return recGet(r) && +n >= 1 && +n <= 114; }))] }));
 const isHidden = id => S.hid.includes(id), isPinned = id => S.pin.includes(id);
 { const r0 = recGet(S.rec), v0 = r0 && r0.vers && r0.vers[S.n]; S.k = +S.k || 0; if (S.k < 0 || S.k >= (v0 ? v0.length : 1)) S.k = 0; }
 const avail = (rec, n) => !rec.only || rec.only.includes(n);        // sourate disponible pour ce récitant ?
@@ -1394,20 +1416,75 @@ function renderRecent() {
 }
 
 /* --- accueil --- */
-const PLAYLISTS = [
-  { name: "Favoris", g: "linear-gradient(160deg,#2b2d38,#17181f)", ic: "#i-starf" },
-  { name: "Concentration & Travail", g: "radial-gradient(circle at 30% 20%,#28d7ff,#0a4cff 45%,#060a2a)" },
-  { name: "Mode Sommeil", g: "radial-gradient(circle at 70% 30%,#5b4bff,#19165e 55%,#070818)", ic: "#i-moon" },
-  { name: "Les plus belles récitations", g: "radial-gradient(circle at 40% 30%,#ff3d9a,#b5136b 50%,#2a0420)" },
-  { name: "Douaa & Roqya", g: "linear-gradient(160deg,#7dd87a,#1e5a2e 60%,#0b1f10)" },
-  { name: "Récitations émouvantes", g: "radial-gradient(circle at 60% 30%,#a76bff,#4b1fa8 55%,#12062e)" }
-];
-function tileHTML(p, cls = "") { return `<button class="tile press ${cls}" data-pl="${esc(p.name)}" style="background:${p.g}">${p.ic ? `<svg class="i ic"><use href="${p.ic}"/></svg>` : ""}<span style="position:relative">${esc(p.name)}</span></button>`; }
+const PL_STYLE = {
+  d1: { g: "radial-gradient(circle at 30% 20%,#28d7ff,#0a4cff 45%,#060a2a)" },
+  d2: { g: "radial-gradient(circle at 70% 30%,#5b4bff,#19165e 55%,#070818)", ic: "#i-moon" },
+  d3: { g: "radial-gradient(circle at 40% 30%,#ff3d9a,#b5136b 50%,#2a0420)" },
+  d4: { g: "linear-gradient(160deg,#7dd87a,#1e5a2e 60%,#0b1f10)" },
+  d5: { g: "radial-gradient(circle at 60% 30%,#a76bff,#4b1fa8 55%,#12062e)" }
+};
+const FAV_STYLE = { g: "linear-gradient(160deg,#2b2d38,#17181f)", ic: "#i-starf" };
+const plStyle = p => PL_STYLE[p.id] || (h => ({ g: `radial-gradient(circle at 35% 25%,hsl(${h} 80% 58%),hsl(${h} 70% 28%) 60%,#080a18)` }))(hue(p.name));
+const cnt = n => n ? n + " sourate" + (n > 1 ? "s" : "") : "Vide";
+function tileHTML(key, name, st, count, cls = "") { return `<button class="tile press ${cls}" data-pl="${esc(key)}" style="background:${st.g}">${st.ic ? `<svg class="i ic"><use href="${st.ic}"/></svg>` : ""}<span style="position:relative">${esc(name)}<small class="tc">${cnt(count)}</small></span></button>`; }
+function plTiles(big) {
+  let h = tileHTML("fav", "Favoris", FAV_STYLE, S.fav2.length, big ? "big" : "");
+  h += S.pls.map(p => tileHTML(p.id, p.name, plStyle(p), p.items.length, big ? "big" : "")).join("");
+  if (big) h += `<button class="tile big press tnew" data-plnew="1"><svg class="i"><use href="#i-plus"/></svg><span>Nouvelle playlist</span></button>`;
+  return h;
+}
+function renderPlaylists() { $("#homePlaylists").innerHTML = plTiles(false); $("#allPlaylists").innerHTML = plTiles(true); if (plOpen) renderPlPage(); }
+/* --- page d'une playlist --- */
+const plById = id => S.pls.find(p => p.id === id);
+const plItems = p => p.items.map(k => { const [r, n] = k.split(":"); return { rec: r, n: +n, k }; }).filter(it => { const rc = recGet(it.rec); return rc && avail(rc, it.n); });
+function plCreate(name) { const p = { id: "p" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), name, items: [] }; S.pls.push(p); save(); renderPlaylists(); return p; }
+function openPl(id) {
+  plCur = id; plOpen = !!id; $("#plView").classList.toggle("open", plOpen);
+  if (plOpen) { renderPlPage(); $("#plView").scrollTop = 0; }
+}
+function plRowHTML(it) {
+  const s = sur(it.n), r = recGet(it.rec);
+  return `<div class="li favrow" role="button" data-plitem="${it.k}"><div class="n">${it.n}</div><div class="t"><b>${esc(s[1])} <span class="ar">(${s[2]})</span></b><span>${esc(r.name)}</span></div><button class="unfav plrm" data-plrm="${it.k}" aria-label="Retirer de la playlist"><svg class="i"><use href="#i-minus"/></svg></button></div>`;
+}
+function renderPlPage() {
+  const p = plById(plCur); if (!p) { openPl(null); return; }
+  const st = plStyle(p), its = plItems(p);
+  $("#plTitle").textContent = p.name;
+  $("#plSub").textContent = its.length ? cnt(its.length) : "Playlist vide";
+  const ic = $("#plIc"); ic.style.background = st.g; ic.style.boxShadow = "0 0 60px rgba(120,140,255,.2)";
+  ic.querySelector("use").setAttribute("href", st.ic || "#i-list");
+  $("#plList").innerHTML = its.length ? `<div class="list" style="margin:0">${its.map(plRowHTML).join("")}</div>` : `<div class="empty">Cette playlist est vide.<br>Dans le lecteur, touche « ⋯ » puis « Ajouter à une playlist ».</div>`;
+}
+function plNameSheet(title, init, okLabel, cb) {
+  openSheet(`<div class="sh-title">${esc(title)}</div><input id="plName" class="plinput" maxlength="40" value="${esc(init)}" placeholder="Nom de la playlist" autocomplete="off" enterkeyhint="done"><button class="act" data-a="ok" style="justify-content:center;font-weight:700">${esc(okLabel)}</button><button class="act" data-a="no" style="justify-content:center">Annuler</button>`,
+    a => {
+      if (a !== "ok") { closeSheet(); return; }
+      const v = $("#plName").value.trim().replace(/\s+/g, " ");
+      if (!v) { toast("Donne un nom à ta playlist"); return; }
+      closeSheet(); cb(v.slice(0, 40));
+    });
+  $("#plName").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); $("#sheetBody [data-a=ok]").click(); } });
+  setTimeout(() => { try { $("#plName").focus(); $("#plName").select(); } catch (e) {} }, 380);
+}
+function plAddSheet() {                              // « Ajouter à une playlist » : la sourate et le récitant en cours
+  const rec = recById(S.rec), key = S.rec + ":" + S.n, s = sur(S.n);
+  const rows = S.pls.map(p => { const has = p.items.includes(key); return `<button class="act" data-a="t:${esc(p.id)}"><svg class="i"${has ? ' style="color:var(--accent)"' : ""}><use href="#i-${has ? "check" : "plus"}"/></svg><span>${esc(p.name)}<small>${has ? "Dedans · touche pour la retirer" : cnt(p.items.length)}</small></span></button>`; }).join("");
+  openSheet(`<div class="sh-title">Ajouter « ${esc(s[1])} » à une playlist</div><div class="ambnote" style="padding-bottom:8px">${esc(rec.name)}</div>${rows}
+    <button class="act" data-a="new"><svg class="i"><use href="#i-plus"/></svg><span>Nouvelle playlist</span></button>
+    <button class="act" data-a="__ok" style="justify-content:center">Terminé</button>`,
+    a => {
+      if (a === "__ok") { closeSheet(); return; }
+      if (a === "new") { closeSheet(); setTimeout(() => plNameSheet("Nouvelle playlist", "", "Créer et ajouter", v => { const p = plCreate(v); p.items.push(key); save(); renderPlaylists(); toast("Ajoutée à « " + p.name + " »"); }), 250); return; }
+      const p = plById(a.slice(2)); if (!p) return;
+      const i = p.items.indexOf(key);
+      if (i >= 0) { p.items.splice(i, 1); toast("Retirée de « " + p.name + " »"); } else { p.items.push(key); toast("Ajoutée à « " + p.name + " »"); }
+      save(); renderPlaylists(); plAddSheet();
+    });
+}
 function rcHTML(r) { return `<button class="rc press" data-rec="${r.id}">${avatar(r, 86)}<div class="nm">${esc(r.name)}</div></button>`; }
 function renderHome() {
   renderReciters();
-  $("#homePlaylists").innerHTML = PLAYLISTS.map(p => tileHTML(p)).join("");
-  $("#allPlaylists").innerHTML = PLAYLISTS.map(p => tileHTML(p, "big")).join("");
+  renderPlaylists();
   renderFavs(); renderStats(); renderNow();
 }
 function renderReciters() {
@@ -1425,6 +1502,7 @@ function renderFavs() {
   const items = favItems();
   $("#favWrap").hidden = !items.length;
   $("#homeFavs").innerHTML = items.map(it => { const s = sur(it.n), r = recGet(it.rec); return `<button class="chip press" data-fav="${it.k}"><div class="n">${it.n}</div><div><b>${esc(s[1])}</b><span>${esc(r.name)}</span></div></button>`; }).join("");
+  renderPlaylists();
   if (favOpen) renderFavPage();
 }
 /* --- page Favoris --- */
@@ -1534,6 +1612,7 @@ function liHTML(s) { return `<button class="li" data-n="${s[0]}"><div class="n">
 /* --- onglets --- */
 function go(i) {
   if (favOpen) openFav(false);
+  if (plOpen) openPl(null);
   i = +i; if (i === curTab) { views[i].scrollTo({ top: 0, behavior: "smooth" }); setCollapsed(false); return; }
   views[curTab].classList.remove("active"); views[i].classList.add("active"); curTab = i;
   document.querySelectorAll(".tab").forEach((t, k) => t.classList.toggle("on", k === i));
@@ -1675,7 +1754,10 @@ document.addEventListener("click", e => {
   const fv = t.closest("[data-fav]"); if (fv) { const items = fv.closest("#favList") ? favOrder() : favItems(); playFavs(items, items.findIndex(x => x.k === fv.dataset.fav)); return; }
   if (t.closest("#resume")) { e.stopPropagation(); if (loaded) togglePlay(); else load(S.n, S.rec, S.t, true, false, S.k); return; }
   if (t.closest("#recent")) { if (!loaded) load(S.n, S.rec, S.t, true, false, S.k); openPlayer(true); return; }
-  const pl = t.closest("[data-pl]"); if (pl) { pl.dataset.pl === "Favoris" ? openFav(true) : soon("Les playlists"); return; }
+  const prm = t.closest("[data-plrm]"); if (prm) { e.stopPropagation(); const p = plById(plCur); if (p) { p.items = p.items.filter(x => x !== prm.dataset.plrm); save(); renderPlaylists(); toast("Retirée de la playlist"); } return; }
+  const pit = t.closest("[data-plitem]"); if (pit) { const p = plById(plCur); if (p) { const its = plItems(p); playFavs(its, its.findIndex(x => x.k === pit.dataset.plitem)); } return; }
+  if (t.closest("[data-plnew]")) { plNameSheet("Nouvelle playlist", "", "Créer", v => { const p = plCreate(v); openPl(p.id); }); return; }
+  const pl = t.closest("[data-pl]"); if (pl) { pl.dataset.pl === "fav" ? openFav(true) : openPl(pl.dataset.pl); return; }
   const rc = t.closest("[data-rec]"); if (rc && !t.closest("#sheet")) { pickReciter(rc.dataset.rec, true); return; }
   const n = t.closest("[data-n]");
   if (n && !t.closest("#sheet")) { const num = +n.dataset.n, kk = +(n.dataset.k || 0); if (num === S.n && kk === (S.k || 0) && loaded) { if (audio.paused) play(); } else load(num, S.rec, 0, true, false, kk); if (!t.closest("#qlist")) openPlayer(true); return; }
@@ -1726,6 +1808,7 @@ $("#pMore").addEventListener("click", () => { const rec = recById(S.rec), st = c
   <button class="act" data-a="dl"><svg class="i"><use href="#i-${st === 2 ? "trash" : "dl"}"/></svg><span>${st === 2 ? "Disponible hors ligne ✓" : st === 1 ? "Terminer le téléchargement" : "Télécharger pour l'écouter hors ligne"}<small>${st === 2 ? "Touche pour la supprimer de l'appareil" : esc(sur(S.n)[1]) + " · " + esc(rec.name)}</small></span></button>
   <button class="act" data-a="rec"><svg class="i"><use href="#i-person"/></svg><span>Changer de récitant<small>${esc(recById(S.rec).name)}</small></span></button>
   <button class="act" data-a="list"><svg class="i"><use href="#i-list"/></svg><span>Liste des sourates</span></button>
+  <button class="act" data-a="pl"><svg class="i"><use href="#i-plus"/></svg><span>Ajouter à une playlist<small>${(n => n.length ? "Dans : " + esc(n.join(", ")) : S.pls.length + " playlist" + (S.pls.length > 1 ? "s" : ""))(S.pls.filter(p => p.items.includes(S.rec + ":" + S.n)).map(p => p.name))}</small></span></button>
   <button class="act" data-a="sleep"><svg class="i"><use href="#i-moon"/></svg><span>Minuteur de sommeil<small>Étape 2</small></span></button>`,
   a => {
     closeSheet();
@@ -1733,7 +1816,7 @@ $("#pMore").addEventListener("click", () => { const rec = recById(S.rec), st = c
       if (st === 2) setTimeout(() => confirmSheet("Supprimer cette sourate de l'appareil ?", "Supprimer", () => dlDelete(rec, S.n, S.k).then(() => toast("Supprimée de l'appareil"))), 250);
       else if (dlEnqueue(rec, S.n, S.k)) toast("Téléchargement lancé : laisse l'appli ouverte", 3200);
     }
-    if (a === "rec") setTimeout(reciterPicker, 250); if (a === "list") openQueue(true); if (a === "sleep") soon("Le minuteur");
+    if (a === "rec") setTimeout(reciterPicker, 250); if (a === "list") openQueue(true); if (a === "pl") setTimeout(plAddSheet, 250); if (a === "sleep") soon("Le minuteur");
   }); });
 let qT = 0; $("#qq").addEventListener("input", () => { clearTimeout(qT); qT = setTimeout(() => renderQueue($("#qq").value), 120); });
 let sT = 0; $("#q").addEventListener("input", () => { clearTimeout(sT); sT = setTimeout(renderSearch, 120); });
@@ -1787,9 +1870,9 @@ function bkParse(txt) {
 function bkAsk(txt) {
   const b = bkParse(txt);
   if (!b) { toast("Ce n'est pas une sauvegarde As-Saj", 3400); return; }
-  const v = b.v1, nf = (v.fav2 || []).length, np = (v.pin || []).length, ni = Object.keys(b.pics).length;
+  const v = b.v1, nf = (v.fav2 || []).length, np = (v.pin || []).length, ni = Object.keys(b.pics).length, npl = (Array.isArray(v.pls) ? v.pls : []).filter(x => x && Array.isArray(x.items) && x.items.length).length;
   const when = b.date ? new Date(b.date).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" }) : "";
-  confirmSheet(`Restaurer la sauvegarde${when ? " du " + when : ""} ? (${nf} favori${nf > 1 ? "s" : ""}, ${np} récitant${np > 1 ? "s" : ""} épinglé${np > 1 ? "s" : ""}, ${ni} photo${ni > 1 ? "s" : ""}). Les données de cet appareil seront remplacées.`, "Restaurer", () => {
+  confirmSheet(`Restaurer la sauvegarde${when ? " du " + when : ""} ? (${nf} favori${nf > 1 ? "s" : ""}, ${np} récitant${np > 1 ? "s" : ""} épinglé${np > 1 ? "s" : ""}, ${ni} photo${ni > 1 ? "s" : ""}${npl ? ", " + npl + " playlist" + (npl > 1 ? "s" : "") : ""}). Les données de cet appareil seront remplacées.`, "Restaurer", () => {
     RESTORING = true; try { audio.pause(); } catch (e) {}
     try { localStorage.setItem(KEY, JSON.stringify(b.v1)); localStorage.setItem("assaj.pics", JSON.stringify(b.pics)); }
     catch (e) { RESTORING = false; toast("Restauration impossible (mémoire pleine ?)", 3600); return; }
@@ -1797,7 +1880,7 @@ function bkAsk(txt) {
   });
 }
 $("#optBk").addEventListener("click", () => openSheet(`<div class="sh-title">Sauvegarder mes données</div>
-  <div class="ambnote">Favoris, ordre des récitants, photos, volume du son de fond, position et statistiques.</div>
+  <div class="ambnote">Favoris, playlists, ordre des récitants, photos, volume du son de fond, position et statistiques.</div>
   <button class="act" data-a="file"><svg class="i"><use href="#i-share"/></svg><span>Enregistrer un fichier<small>Fichiers, AirDrop, Messages, Mail…</small></span></button>
   <button class="act" data-a="copy"><svg class="i"><use href="#i-list"/></svg><span>Copier le texte<small>À coller dans une note ou un message à toi-même</small></span></button>`,
   a => { closeSheet(); if (a === "file") bkExportFile(); if (a === "copy") bkCopy(); }));
@@ -1939,6 +2022,22 @@ $("#optAud").addEventListener("click", openAudition);
 $("#recManage").addEventListener("click", manageSheet);
 $("#optManage").addEventListener("click", manageSheet);
 $("#favAll").addEventListener("click", () => openFav(true));
+$("#plBack").addEventListener("click", () => openPl(null));
+const plPlay = shuffle => { const p = plById(plCur); if (!p) return; const its = plItems(p); if (!its.length) { toast("Cette playlist est vide"); return; } playFavs(its, 0, shuffle); };
+$("#plPlay").addEventListener("click", () => plPlay(false));
+$("#plShuffle").addEventListener("click", () => plPlay(true));
+$("#plMore").addEventListener("click", () => {
+  const p = plById(plCur); if (!p) return;
+  openSheet(`<div class="sh-title">${esc(p.name)}</div>
+    <button class="act" data-a="ren"><svg class="i"><use href="#i-list"/></svg><span>Renommer</span></button>
+    <button class="act danger" data-a="del"><svg class="i"><use href="#i-trash"/></svg><span>Supprimer la playlist<small>Les sourates ne sont pas supprimées</small></span></button>
+    <button class="act" data-a="no" style="justify-content:center">Annuler</button>`,
+    a => {
+      closeSheet();
+      if (a === "ren") setTimeout(() => plNameSheet("Renommer la playlist", p.name, "Enregistrer", v => { p.name = v; save(); renderPlaylists(); }), 250);
+      if (a === "del") setTimeout(() => confirmSheet("Supprimer la playlist « " + p.name + " » ?", "Supprimer", () => { S.pls = S.pls.filter(x => x !== p); save(); openPl(null); renderPlaylists(); toast("Playlist supprimée"); }), 250);
+    });
+});
 $("#favBack").addEventListener("click", () => openFav(false));
 $("#favPlay").addEventListener("click", () => playFavs(favOrder(), 0));
 $("#favShuffle").addEventListener("click", () => playFavs(favOrder(), 0, true));
