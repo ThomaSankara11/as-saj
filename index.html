@@ -274,6 +274,19 @@ body.player-open #tabs,body.player-open #mini,body.player-open #tabMini,body.pla
 #tNote{margin:0 18px 2px;font-size:11.5px;line-height:1.35;color:var(--muted);text-align:center}
 #tFol{position:absolute;left:50%;bottom:16px;transform:translate(-50%,14px);opacity:0;pointer-events:none;padding:10px 18px;border-radius:22px;background:#fff;color:#000;font-size:14px;font-weight:700;white-space:nowrap;box-shadow:0 8px 24px rgba(0,0,0,.4);transition:opacity .25s,transform .35s var(--ease)}
 #tFol.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+
+/* v1.19 : calage du suivi du texte */
+#tNote{display:flex;flex-wrap:wrap;gap:6px 10px;justify-content:center;align-items:center}
+#tNote button{padding:6px 12px;border-radius:14px;background:rgba(255,255,255,.14);color:#fff;font-size:12px;font-weight:700}
+#tNote button[hidden]{display:none}
+#tNote button:disabled{opacity:.6}
+#tbody .ay.sel,#tbody .bsm.sel{outline:1.5px dashed hsla(var(--h),90%,80%,.8);outline-offset:-2px}
+#tPin{position:absolute;left:12px;right:12px;bottom:14px;display:none;flex-wrap:nowrap;gap:8px;align-items:center;justify-content:center;padding:10px 12px;border-radius:20px;background:rgba(30,30,34,.96);box-shadow:0 8px 24px rgba(0,0,0,.45);font-size:13px}
+#tPin.on{display:flex}
+#tPin b{font-size:14px;white-space:nowrap}
+#tPin button{padding:8px 11px;border-radius:14px;background:rgba(255,255,255,.14);color:#fff;font-size:13px;font-weight:700;white-space:nowrap}
+#tPin #tPinSet{background:#fff;color:#000}
+#txt.pin #tFol{bottom:78px}
 /* bas du lecteur */
 .meta{display:flex;align-items:center;gap:12px}
 .meta .t{flex:1;min-width:0}
@@ -547,7 +560,7 @@ body.player-open #tabs,body.player-open #mini,body.player-open #tabMini,body.pla
   <div class="list">
     <div class="li"><div class="t"><b>Sources audio</b><span>mp3quran.net · quranicaudio.com · islamic.network</span></div></div>
     <div class="li"><div class="t"><b>Texte du Coran</b><span>Texte arabe : The Noble Qur'an Encyclopedia (quranenc.com) · traduction française : Muhammad Hamidullah · phonétique : tanzil.net, adaptée en français — via le projet quran-json (licence CC BY-SA 4.0)</span></div></div>
-    <div class="li"><div class="t"><b>Version</b><span>As-Saj — v1.18</span></div></div>
+    <div class="li"><div class="t"><b>Version</b><span>As-Saj — v1.19</span></div></div>
   </div>
 </main>
 
@@ -605,9 +618,10 @@ body.player-open #tabs,body.player-open #mini,body.player-open #tabMini,body.pla
         <button class="circle-btn press" id="tSz" aria-label="Taille du texte">Aa</button>
         <button class="circle-btn press" id="tClose" aria-label="Fermer le texte"><svg class="i"><use href="#i-down"/></svg></button>
       </div>
-      <div id="tNote" hidden></div>
+      <div id="tNote" hidden><span id="tNoteT"></span><button id="tCal" class="press" hidden>Caler sur l'audio</button><button id="tCalX" class="press" hidden>Effacer mon calage</button></div>
       <div id="tbody" class="hide-scroll"></div>
       <button id="tFol" class="press">Suivre la lecture</button>
+      <div id="tPin"><b id="tPinT"></b><button id="tPinGo" class="press">Écouter d'ici</button><button id="tPinSet" class="press">Commence ici</button><button id="tPinX" class="press" aria-label="Fermer">✕</button></div>
     </div>
   </div>
   <div class="meta">
@@ -1883,6 +1897,7 @@ function renderText(keep) {
   h += `<div class="credit">Texte arabe : The Noble Qur'an Encyclopedia · traduction : Muhammad Hamidullah · phonétique : tanzil.net, adaptée (approximative)</div>`;
   box.innerHTML = h;
   box.scrollTop = 0;
+  pinV = null; $("#tPin").classList.remove("on"); $("#txt").classList.remove("pin");
   curSeg = -2; TLKey = ""; syncText("rebuild");
 }
 /* --- v1.18 : le texte suit la récitation ---
@@ -1897,12 +1912,22 @@ function loadQuranSync() {
 const AR_LETTERS = s => { let n = 0; for (const c of s) if ((c >= "ء" && c <= "ي") || c === "ٱ") n++; return n; };
 const BSM_W = AR_LETTERS("بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ") + 4;
 function rangeOf(lab, nv) { const m = /Versets?\s+(\d+)(?:-(\d+))?/.exec(lab || ""); if (!m) return [1, nv]; const a = +m[1], b = +(m[2] || m[1]); return [Math.min(a, nv), Math.min(b, nv)]; }
-/* renvoie { seg:[{v,t}], precise } : v = numéro du verset (0 = basmala d'ouverture), t = début en secondes dans le fichier en cours */
-function buildTimeline() {
+/* --- v1.19 : calage ---
+   priorité : calage mesuré sur l'appareil (assaj.cal) > repères livrés pour ce fichier > repères des fichiers hébergés > estimation
+   puis correction manuelle (points « le récitant commence ici ») par interpolation entre les points */
+const CAL_KEY = "assaj.cal";
+const CAL = (() => { try { const d = JSON.parse(localStorage.getItem(CAL_KEY) || "{}"); return d && typeof d === "object" && !Array.isArray(d) ? d : {}; } catch (e) { return {}; } })();
+function calSave() { try { localStorage.setItem(CAL_KEY, JSON.stringify(CAL)); return true; } catch (e) { toast("Impossible d'enregistrer le calage"); return false; } }
+const curKey = () => srcList[srcIdx] ? absUrl(srcList[srcIdx]) : null;
+const dOk = e => !e || !e.d || !loaded || !isFinite(audio.duration) || Math.abs(e.d - audio.duration) <= 1.5;
+function baseTimeline() {
   if (!QT) return null;
   const rec = recById(S.rec), n = S.n, k = S.k || 0, info = vInfo(rec, n, k), f = info && info.f && info.f[0];
+  const key = curKey(), ce = key && CAL[key], se = QS && key && QS[key];
+  if (ce && ce.q && ce.q.length && dOk(ce)) return { seg: ce.q.map(x => ({ v: x[0], t: x[1] })), precise: true };
+  if (se && se.q && se.q.length && dOk(se)) return { seg: se.q.map(x => ({ v: x[0], t: x[1] })), precise: true };
   const sh = QS && f && QS[f];
-  if (sh) { const seg = [{ v: sh.v0, t: 0 }]; sh.s.forEach((t, i) => seg.push({ v: sh.v0 + 1 + i, t })); return { seg, precise: true }; }
+  if (sh && sh.s) { const seg = [{ v: sh.v0, t: 0 }]; sh.s.forEach((t, i) => seg.push({ v: sh.v0 + 1 + i, t })); return { seg, precise: true }; }
   const nv = QT.a[n - 1].length, ch = chain(rec, n, k), first = vInfo(rec, n, ch[0]) || {};
   const [a, b] = rangeOf(first.l, nv);
   let T, off = 0;
@@ -1918,10 +1943,177 @@ function buildTimeline() {
   const out = seg.slice(i0); out[0] = { v: out[0].v, t: 0 };
   return { seg: out, precise: false };
 }
+function buildTimeline() {
+  const base = baseTimeline(); if (!base) return null;
+  const key = curKey(), ce = key && CAL[key], m = ce && ce.m;
+  if (!m || !m.length) return base;
+  const T = loaded && isFinite(audio.duration) && audio.duration > 0 ? audio.duration : (base.seg[base.seg.length - 1].t + 30);
+  const pts = [[0, 0]];
+  m.map(x => { const s = base.seg.find(q => q.v === x[0]); return s ? [s.t, x[1]] : null; }).filter(Boolean).sort((a, b) => a[0] - b[0])
+    .forEach(q => { const l = pts[pts.length - 1]; if (q[0] > l[0] + 0.05 && q[1] > l[1] + 0.05 && q[1] < T) pts.push(q); });
+  pts.push([Math.max(T, pts[pts.length - 1][0] + 1), Math.max(T, pts[pts.length - 1][1] + 1)]);
+  const map = x => {
+    let j = 0; while (j < pts.length - 2 && x > pts[j + 1][0]) j++;
+    const [x0, y0] = pts[j], [x1, y1] = pts[j + 1]; return Math.max(0, y0 + (x - x0) * (y1 - y0) / (x1 - x0));
+  };
+  const seg = base.seg.map((s, i) => ({ v: s.v, t: i === 0 ? 0 : map(s.t) }));
+  for (let i = 1; i < seg.length; i++) if (seg[i].t <= seg[i - 1].t) seg[i].t = seg[i - 1].t + 0.05;
+  return { seg, precise: base.precise, manual: true };
+}
+function updateNote() {
+  const nt = $("#tNote"), key = curKey(), ce = key && CAL[key], est = TL && !TL.precise;
+  let txt = "";
+  if (est) txt = "Suivi estimé : le verset en surbrillance peut être décalé.";
+  else if (ce && ce.m && ce.m.length) txt = "Calage personnel enregistré.";
+  else if (ce && ce.q) txt = "Repères mesurés sur cet audio.";
+  const rec = recById(S.rec), canAuto = !!TL && est && chain(rec, S.n, S.k || 0).length === 1;
+  $("#tNoteT").textContent = txt;
+  $("#tCal").hidden = !canAuto; $("#tCalX").hidden = !ce;
+  nt.hidden = !(txt || canAuto || ce);
+}
+/* --- analyse de l'audio sur l'appareil : creux de volume entre les versets, puis choix des creux les plus plausibles --- */
+const CALBUSY = { on: false };
+async function decodeAB(ab) {
+  const Ctx = window.OfflineAudioContext || window.webkitOfflineAudioContext; if (!Ctx) throw new Error("pas de décodage");
+  let last = null;
+  for (const sr of [8000, 22050, 44100]) {
+    try { const c = new Ctx(1, sr, sr); const buf = await new Promise((ok, ko) => { const p = c.decodeAudioData(ab.slice(0), ok, ko); if (p && p.then) p.then(ok, ko); }); if (buf) return buf; } catch (e) { last = e; }
+  }
+  throw last || new Error("décodage impossible");
+}
+function envelopeDb(buf) {
+  const sr = buf.sampleRate, hop = Math.max(1, Math.round(sr * .05)), len = buf.length, n = Math.floor(len / hop), nc = buf.numberOfChannels;
+  const ch = []; for (let c = 0; c < nc; c++) ch.push(buf.getChannelData(c));
+  const out = new Float32Array(n);
+  for (let i = 0; i < n; i++) {
+    let s = 0; const a = i * hop;
+    for (let j = 0; j < hop; j++) { let x = 0; for (let c = 0; c < nc; c++) x += ch[c][a + j]; x /= nc; s += x * x; }
+    out[i] = 20 * Math.log10(Math.sqrt(s / hop) * 32768 + 1);
+  }
+  return out;
+}
+function findDips(db, drop, minlen) {
+  const n = db.length, win = 100, pad = new Float32Array(n + 2 * win);
+  for (let i = 0; i < pad.length; i++) pad[i] = db[Math.min(n - 1, Math.max(0, i - win))];
+  const lvl = new Float32Array(n), q = .85 * (2 * win);
+  for (let i = 0; i < n; i++) {
+    const w = pad.slice(i, i + 2 * win + 1).sort(), lo = Math.floor(q), fr = q - lo;
+    lvl[i] = w[lo] + (lo + 1 < w.length ? (w[lo + 1] - w[lo]) * fr : 0);
+  }
+  const out = []; let i = 0;
+  while (i < n) {
+    if (db[i] < lvl[i] - drop) { let j = i; while (j < n && db[j] < lvl[j] - drop) j++; if ((j - i) * .05 >= minlen) out.push([i * .05, j * .05]); i = j; } else i++;
+  }
+  return out;
+}
+function dpAlign(D, T, w) {
+  const inner = D.filter(d => d[0] > 0.6 && d[1] < T - 0.5), M = w.length, m = M - 1;
+  const lead = D.length && D[0][0] < .1 ? D[0][1] : 0, tail = D.length && D[D.length - 1][1] > T - .1 ? D[D.length - 1][0] : T;
+  const sp = tail - lead, wsum = w.reduce((x, y) => x + y, 0), kk = sp / wsum, K = inner.length;
+  if (m === 0) return { starts: [lead], cost: 0, maxdev: 0, K };
+  if (K < m) return null;
+  const exp = []; let acc = 0; for (let j = 0; j < m; j++) { acc += w[j]; exp.push(lead + acc * kk); }
+  const tol = Math.max(2, .04 * sp), mid = inner.map(d => (d[0] + d[1]) / 2), ln = inner.map(d => d[1] - d[0]);
+  const crow = (j, i) => ((mid[i] - exp[j]) / tol) ** 2 - 1.5 * Math.min(ln[i], 1.2);
+  const INF = 1e18, cost = [], prev = [];
+  for (let j = 0; j < m; j++) { cost.push(new Float64Array(K).fill(INF)); prev.push(new Int32Array(K).fill(-1)); }
+  for (let i = 0; i < K; i++) cost[0][i] = crow(0, i);
+  for (let j = 1; j < m; j++) {
+    let best = INF, bi = -1;
+    for (let i = 0; i < K; i++) { if (bi >= 0) { cost[j][i] = best + crow(j, i); prev[j][i] = bi; } if (cost[j - 1][i] < best) { best = cost[j - 1][i]; bi = i; } }
+  }
+  let i = 0; for (let x = 1; x < K; x++) if (cost[m - 1][x] < cost[m - 1][i]) i = x;
+  const tot = cost[m - 1][i]; if (tot >= INF / 2) return null;
+  const idx = [i]; for (let j = m - 1; j > 0; j--) { i = prev[j][i]; idx.push(i); } idx.reverse();
+  const starts = [lead].concat(idx.map(x => inner[x][1]));
+  const maxdev = Math.max(...idx.map((x, j) => Math.abs(mid[x] - exp[j])));
+  return { starts, cost: tot / m, maxdev, K };
+}
+function alignUnits(db, n, a, b) {
+  const T = db.length * .05, bsmOk = a === 1 && n !== 1 && n !== 9;
+  let best = null;
+  for (const [drop, ml] of [[12, .2], [9, .15], [7, .12]]) {
+    const D = findDips(db, drop, ml);
+    for (const bsm of (bsmOk ? [true, false] : [false])) {
+      const w = []; if (bsm) w.push(BSM_W);
+      for (let v = a; v <= b; v++) w.push(AR_LETTERS(QT.a[n - 1][v - 1]) + 4);
+      const r = dpAlign(D, T, w); if (!r) continue;
+      const ok = r.maxdev <= .07 * T || r.K === w.length - 1;
+      if (!ok) continue;
+      r.score = r.cost + 8 * r.maxdev / T + (bsmOk && !bsm ? 2 : 0); r.bsm = bsm;
+      if (!best || r.score < best.score) best = r;
+    }
+    if (best && best.maxdev <= .06 * T) break;
+  }
+  if (!best) return null;
+  best.units = best.starts.map((t, i) => [best.bsm ? i : a + i, Math.round(t * 100) / 100]);
+  best.T = T; return best;
+}
+async function calibrate() {
+  if (CALBUSY.on) return;
+  const rec = recById(S.rec), n = S.n, k = S.k || 0, ch = chain(rec, n, k), key = curKey(), btn = $("#tCal");
+  if (!key || !QT) return;
+  if (ch.length > 1) { toast("Les sourates en plusieurs parties : touche un verset pour caler à la main", 4200); return; }
+  const info = vInfo(rec, n, k) || {}, T0 = (loaded && isFinite(audio.duration) && audio.duration) || info.d || 0;
+  if (T0 > 900) { toast("Fichier trop long pour l'analyse (15 min max) : touche un verset pour caler à la main", 4200); return; }
+  const [a, b] = rangeOf((vInfo(rec, n, ch[0]) || {}).l, QT.a[n - 1].length);
+  CALBUSY.on = true; btn.disabled = true; btn.textContent = "Analyse en cours…";
+  const src = audio.src;
+  try {
+    let ab;
+    if (src && src.startsWith("blob:")) ab = await (await fetch(src)).arrayBuffer();
+    else { const r = await fetch(key, { mode: "cors" }); if (!r.ok) throw new Error("http " + r.status); ab = await r.arrayBuffer(); }
+    const buf = await decodeAB(ab); ab = null;
+    await new Promise(r => setTimeout(r, 30));
+    const res = alignUnits(envelopeDb(buf), n, a, b);
+    if (!res) { toast("Je n'ai pas réussi à repérer les versets sur cet audio : touche un verset pour caler à la main", 5200); }
+    else {
+      const old = CAL[key] || {};
+      CAL[key] = { d: Math.round((isFinite(audio.duration) && audio.duration ? audio.duration : res.T) * 100) / 100, q: res.units };
+      if (old.m) CAL[key].m = old.m;
+      if (calSave()) toast("Repères mesurés. Si un verset est décalé, touche-le pour corriger.", 4200);
+      TLKey = ""; syncText("rebuild");
+    }
+  } catch (e) {
+    toast(/^http|Failed to fetch|NetworkError|Load failed/.test(String(e && e.message || e)) ? "Ce serveur ne laisse pas analyser l'audio : télécharge d'abord la sourate, ou touche un verset pour caler à la main" : "Analyse impossible sur cet appareil : touche un verset pour caler à la main", 5200);
+  }
+  CALBUSY.on = false; btn.disabled = false; btn.textContent = "Caler sur l'audio"; updateNote();
+}
+/* correction manuelle : toucher un verset, puis « Le récitant commence ici » au moment où on l'entend */
+let pinV = null;
+function pinOpen(v) {
+  const box = $("#tbody"); box.querySelectorAll(".sel").forEach(e => e.classList.remove("sel"));
+  if (v === pinV || v == null) { pinV = null; $("#tPin").classList.remove("on"); $("#txt").classList.remove("pin"); return; }
+  pinV = v;
+  const el = v === 0 ? box.querySelector(".bsm") : box.querySelector(`.ay[data-i="${v - 1}"]`); if (el) el.classList.add("sel");
+  $("#tPinT").textContent = v === 0 ? "Basmala" : "Verset " + v;
+  $("#tPin").classList.add("on"); $("#txt").classList.add("pin");
+}
+$("#tbody").addEventListener("click", e => {
+  if (!TL) return;
+  const el = e.target.closest(".ay,.bsm"); if (!el) return;
+  const v = el.classList.contains("bsm") ? 0 : +el.dataset.i + 1;
+  if (!TL.seg.some(s => s.v === v)) { toast("Ce verset n'est pas dans ce fichier"); return; }
+  pinOpen(v);
+});
+$("#tPinX").addEventListener("click", () => pinOpen(null));
+$("#tPinGo").addEventListener("click", () => {
+  const s = TL && TL.seg.find(x => x.v === pinV); if (!s || !loaded) return;
+  audio.currentTime = s.t; if (audio.paused) play(); tFollow = true; syncText(true);
+});
+$("#tPinSet").addEventListener("click", () => {
+  const key = curKey(); if (!key || pinV == null || !loaded) { toast("Lance la lecture d'abord"); return; }
+  const c = Math.round(audio.currentTime * 100) / 100, e = CAL[key] || (CAL[key] = { d: Math.round((audio.duration || 0) * 100) / 100 });
+  e.m = (e.m || []).filter(x => x[0] !== pinV); e.m.push([pinV, c]);
+  if (!e.d && audio.duration) e.d = Math.round(audio.duration * 100) / 100;
+  calSave(); pinOpen(null); tFollow = true; TLKey = ""; syncText("rebuild"); toast("Calé : le suivi s'ajuste autour de ce point");
+});
+$("#tCal").addEventListener("click", calibrate);
+$("#tCalX").addEventListener("click", () => { const key = curKey(); if (key && CAL[key]) { delete CAL[key]; calSave(); TLKey = ""; syncText("rebuild"); toast("Calage effacé"); } });
 function syncText(force) {
   if (!textOpen || AUD || !QT) return;
   const key = S.rec + "|" + S.n + "|" + (S.k || 0) + "|" + (loaded && isFinite(audio.duration) ? Math.round(audio.duration) : 0);
-  if (key !== TLKey || force === "rebuild") { TL = buildTimeline(); TLKey = key; curSeg = -2; const nt = $("#tNote"); if (TL && !TL.precise) { nt.textContent = "Suivi estimé : le verset en surbrillance peut être décalé de quelques versets."; nt.hidden = false; } else nt.hidden = true; }
+  if (key !== TLKey || force === "rebuild") { TL = buildTimeline(); TLKey = key; curSeg = -2; updateNote(); }
   const box = $("#tbody");
   if (!TL) { box.classList.remove("follow"); $("#tFol").classList.remove("on"); return; }
   const c = loaded ? audio.currentTime : S.t;
@@ -1956,6 +2148,7 @@ function openText(on) {
   on = on ?? !textOpen;
   if (on && !playerOpen) return;
   textOpen = on;
+  if (!on) pinOpen(null);
   $("#player").classList.toggle("t", on);
   $("#pTafsir").classList.toggle("on", on);
   if (on) {
