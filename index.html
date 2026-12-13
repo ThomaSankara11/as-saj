@@ -214,7 +214,8 @@ body.player-open #tabs,body.player-open #mini,body.player-open #tabMini,body.pla
   transition:opacity .25s,transform .45s var(--ease)}
 #player.q #queue{opacity:1;transform:none;pointer-events:auto}
 #player.q #art{opacity:0;transform:scale(.92)}
-.qhead{display:flex;align-items:center;gap:8px;padding:14px 14px 8px}
+.qhead{display:flex;align-items:center;gap:8px;padding:14px 14px 8px;touch-action:none}
+#qsearch{touch-action:none}
 .qhead b{flex:1;font-size:17px}
 .qhead .circle-btn{width:34px;height:34px;background:rgba(255,255,255,.1)}
 .qhead .circle-btn.on{background:#fff;color:#000}
@@ -497,7 +498,7 @@ body.player-open #tabs,body.player-open #mini,body.player-open #tabMini,body.pla
   <div class="glabel">À propos</div>
   <div class="list">
     <div class="li"><div class="t"><b>Sources audio</b><span>mp3quran.net · quranicaudio.com · islamic.network</span></div></div>
-    <div class="li"><div class="t"><b>Version</b><span>As-Saj — v1.13</span></div></div>
+    <div class="li"><div class="t"><b>Version</b><span>As-Saj — v1.14</span></div></div>
   </div>
 </main>
 
@@ -1601,7 +1602,7 @@ function updateProgress(force) {
 })();
 (function swipeForList() {
   let y0 = 0, x0 = 0, t0 = 0, on = false, done = false;
-  [$("#player .meta"), $("#art")].forEach(z => z.addEventListener("pointerdown", e => { if (!playerOpen) return; y0 = e.clientY; x0 = e.clientX; t0 = performance.now(); on = true; done = false; }));
+  [$("#player .meta"), $("#art"), $("#queue .qhead"), $("#qsearch")].forEach(z => z.addEventListener("pointerdown", e => { if (!playerOpen) return; y0 = e.clientY; x0 = e.clientX; t0 = performance.now(); on = true; done = false; }));
   window.addEventListener("pointermove", e => {
     if (!on || done) return;
     const dy = e.clientY - y0, dx = e.clientX - x0;

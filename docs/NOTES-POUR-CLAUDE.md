@@ -145,3 +145,8 @@ Playlists, son de fond (ambiances), minuteur de sommeil, téléchargement hors l
 - `renderNow` : `$("#artbox").style.background = grad(...)` remplacé par `--h/--h2` sur `#player`. Fond de base `#player` : dégradé sombre #03050c → #061031.
 - Pour ajuster : couleurs/vitesses dans les `#aura i:nth-child(n)` (variables `--c --x0 --y0 --x1 --y1 --k0 --k1 --d`).
 - Tests : t22 (10), captures 90_aura_*.png. sw.js inchangé (assaj-v19).
+
+## v1.14 — Lecteur : fermer la liste en glissant vers le bas depuis son en-tête
+- Demande d'Ilian : quand la liste « Continuer la lecture » est ouverte, poser le doigt sur l'en-tête (titre, boutons mélanger/répéter, et barre de recherche) et glisser vers le bas la referme ; glisser vers le haut sur la pochette / le titre de la sourate l'ouvre (inchangé).
+- `swipeForList` : zones = `#player .meta`, `#art`, `#queue .qhead`, `#qsearch` ; `touch-action:none` sur `.qhead` et `#qsearch`. Un glissement qui part d'un bouton ferme la liste sans déclencher le bouton (`suppressClick`). Glisser dans la liste elle-même fait toujours défiler.
+- Tests : t23 (10). sw.js inchangé (assaj-v19).
