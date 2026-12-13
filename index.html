@@ -262,6 +262,18 @@ body.player-open #tabs,body.player-open #mini,body.player-open #tabMini,body.pla
 #tbody .bsm .fr{font-size:calc(var(--fz) - 1px)}
 #tbody .credit{margin-top:18px;text-align:center;font-size:12px;line-height:1.5;color:var(--muted)}
 #tbody .tload{padding:50px 20px;text-align:center;color:var(--muted);font-size:15px;line-height:1.5}
+
+/* v1.18 : le texte suit la lecture */
+#tbody .ay,#tbody .bsm{transition:background .35s,opacity .35s}
+#tbody .ay{margin:0 -10px;padding-left:10px;padding-right:10px;border-radius:16px;border-bottom-color:transparent;position:relative}
+#tbody .ay::after{content:"";position:absolute;left:10px;right:10px;bottom:0;height:.5px;background:rgba(255,255,255,.12)}
+#tbody .ay:last-of-type::after{display:none}
+#tbody .ay.cur,#tbody .bsm.cur{background:linear-gradient(180deg,hsla(var(--h),90%,62%,.2),hsla(var(--h),90%,62%,.07));box-shadow:inset 0 0 0 .5px hsla(var(--h),90%,75%,.35)}
+#tbody .bsm{margin:0 -10px;padding-left:10px;padding-right:10px;border-radius:16px}
+#tbody.follow .ay:not(.cur),#tbody.follow .bsm:not(.cur){opacity:.42}
+#tNote{margin:0 18px 2px;font-size:11.5px;line-height:1.35;color:var(--muted);text-align:center}
+#tFol{position:absolute;left:50%;bottom:16px;transform:translate(-50%,14px);opacity:0;pointer-events:none;padding:10px 18px;border-radius:22px;background:#fff;color:#000;font-size:14px;font-weight:700;white-space:nowrap;box-shadow:0 8px 24px rgba(0,0,0,.4);transition:opacity .25s,transform .35s var(--ease)}
+#tFol.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
 /* bas du lecteur */
 .meta{display:flex;align-items:center;gap:12px}
 .meta .t{flex:1;min-width:0}
@@ -535,7 +547,7 @@ body.player-open #tabs,body.player-open #mini,body.player-open #tabMini,body.pla
   <div class="list">
     <div class="li"><div class="t"><b>Sources audio</b><span>mp3quran.net · quranicaudio.com · islamic.network</span></div></div>
     <div class="li"><div class="t"><b>Texte du Coran</b><span>Texte arabe : The Noble Qur'an Encyclopedia (quranenc.com) · traduction française : Muhammad Hamidullah · phonétique : tanzil.net, adaptée en français — via le projet quran-json (licence CC BY-SA 4.0)</span></div></div>
-    <div class="li"><div class="t"><b>Version</b><span>As-Saj — v1.17</span></div></div>
+    <div class="li"><div class="t"><b>Version</b><span>As-Saj — v1.18</span></div></div>
   </div>
 </main>
 
@@ -593,7 +605,9 @@ body.player-open #tabs,body.player-open #mini,body.player-open #tabMini,body.pla
         <button class="circle-btn press" id="tSz" aria-label="Taille du texte">Aa</button>
         <button class="circle-btn press" id="tClose" aria-label="Fermer le texte"><svg class="i"><use href="#i-down"/></svg></button>
       </div>
+      <div id="tNote" hidden></div>
       <div id="tbody" class="hide-scroll"></div>
+      <button id="tFol" class="press">Suivre la lecture</button>
     </div>
   </div>
   <div class="meta">
@@ -696,6 +710,7 @@ const recById = id => RECITERS.find(r => r.id === id) || RECITERS[0];
 if (!RECITERS.some(r => r.id === S.rec)) S.rec = "afs";
 if (!(S.n >= 1 && S.n <= 114)) S.n = 1;
 let AUD = null, PL = null;                          // audition en cours / liste de lecture en cours
+let tFollow = true, QS = null, QSLoading = null, TL = null, TLKey = "", curSeg = -2;
 let textOpen = false, QT = null, QTLoading = null, QP = null, QPLoading = null;
 let favOpen = false, favMode = "all", qRec = null, plOpen = false, plCur = null;
 const recGet = id => RECITERS.find(r => r.id === id);
@@ -1701,6 +1716,7 @@ function updateProgress(force) {
   $("#fill").style.transform = `scaleX(${r})`;
   $("#tCur").textContent = fmt(c);
   $("#tRem").textContent = isFinite(d) && d > 0 ? "-" + fmt(d - c) : "-:--";
+  if (textOpen) syncText();
 }
 (function dragToClose() {
   const p = $("#player"), zone = [$("#dragZone"), $("#art")];
@@ -1867,7 +1883,75 @@ function renderText(keep) {
   h += `<div class="credit">Texte arabe : The Noble Qur'an Encyclopedia · traduction : Muhammad Hamidullah · phonétique : tanzil.net, adaptée (approximative)</div>`;
   box.innerHTML = h;
   box.scrollTop = 0;
+  curSeg = -2; TLKey = ""; syncText("rebuild");
 }
+/* --- v1.18 : le texte suit la récitation ---
+   1) fichiers hébergés (Arbi, Mahdi Shishani) : repères mesurés sur l'audio, dans quran-sync.json
+   2) autres récitants : estimation d'après la longueur des versets et la durée du fichier */
+function loadQuranSync() {
+  if (QS) return Promise.resolve(QS);
+  if (!QSLoading) QSLoading = fetch("quran-sync.json").then(r => { if (!r.ok) throw new Error("http " + r.status); return r.json(); })
+    .then(j => { QS = (j && typeof j === "object") ? j : {}; return QS; }).catch(() => { QS = {}; return QS; });
+  return QSLoading;
+}
+const AR_LETTERS = s => { let n = 0; for (const c of s) if ((c >= "ء" && c <= "ي") || c === "ٱ") n++; return n; };
+const BSM_W = AR_LETTERS("بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ") + 4;
+function rangeOf(lab, nv) { const m = /Versets?\s+(\d+)(?:-(\d+))?/.exec(lab || ""); if (!m) return [1, nv]; const a = +m[1], b = +(m[2] || m[1]); return [Math.min(a, nv), Math.min(b, nv)]; }
+/* renvoie { seg:[{v,t}], precise } : v = numéro du verset (0 = basmala d'ouverture), t = début en secondes dans le fichier en cours */
+function buildTimeline() {
+  if (!QT) return null;
+  const rec = recById(S.rec), n = S.n, k = S.k || 0, info = vInfo(rec, n, k), f = info && info.f && info.f[0];
+  const sh = QS && f && QS[f];
+  if (sh) { const seg = [{ v: sh.v0, t: 0 }]; sh.s.forEach((t, i) => seg.push({ v: sh.v0 + 1 + i, t })); return { seg, precise: true }; }
+  const nv = QT.a[n - 1].length, ch = chain(rec, n, k), first = vInfo(rec, n, ch[0]) || {};
+  const [a, b] = rangeOf(first.l, nv);
+  let T, off = 0;
+  if (ch.length > 1) { T = 0; ch.forEach((j, x) => { const d = (vInfo(rec, n, j) || {}).d || 0; T += d; if (j < k) off += d; }); if (!T) return null; }
+  else { T = isFinite(audio.duration) && audio.duration > 0 && loaded ? audio.duration : (info && info.d) || 0; if (!T) return null; }
+  const bsm = a === 1 && n !== 1 && n !== 9;
+  const w = []; if (bsm) w.push(BSM_W);
+  for (let v = a; v <= b; v++) w.push(AR_LETTERS(QT.a[n - 1][v - 1]) + 4);
+  const sum = w.reduce((x, y) => x + y, 0), lead = Math.min(0.4, T * .02), body = Math.max(1, T - lead - Math.min(0.6, T * .02));
+  const seg = []; let acc = 0;
+  w.forEach((x, i) => { seg.push({ v: bsm ? i : a + i, t: lead + acc / sum * body - off }); acc += x; });
+  let i0 = 0; seg.forEach((s, i) => { if (s.t <= 0) i0 = i; });
+  const out = seg.slice(i0); out[0] = { v: out[0].v, t: 0 };
+  return { seg: out, precise: false };
+}
+function syncText(force) {
+  if (!textOpen || AUD || !QT) return;
+  const key = S.rec + "|" + S.n + "|" + (S.k || 0) + "|" + (loaded && isFinite(audio.duration) ? Math.round(audio.duration) : 0);
+  if (key !== TLKey || force === "rebuild") { TL = buildTimeline(); TLKey = key; curSeg = -2; const nt = $("#tNote"); if (TL && !TL.precise) { nt.textContent = "Suivi estimé : le verset en surbrillance peut être décalé de quelques versets."; nt.hidden = false; } else nt.hidden = true; }
+  const box = $("#tbody");
+  if (!TL) { box.classList.remove("follow"); $("#tFol").classList.remove("on"); return; }
+  const c = loaded ? audio.currentTime : S.t;
+  let lo = 0, hi = TL.seg.length - 1;
+  while (lo < hi) { const mid = (lo + hi + 1) >> 1; if (TL.seg[mid].t <= c + 0.05) lo = mid; else hi = mid - 1; }
+  box.classList.toggle("follow", tFollow);
+  $("#tFol").classList.toggle("on", !tFollow);
+  if (lo === curSeg && !force) return;
+  curSeg = lo;
+  const v = TL.seg[lo].v;
+  const old = box.querySelectorAll(".cur"); old.forEach(e => e.classList.remove("cur"));
+  const el = v === 0 ? box.querySelector(".bsm") : box.querySelector(`.ay[data-i="${v - 1}"]`);
+  if (!el) return;
+  el.classList.add("cur");
+  if (tFollow) scrollToEl(el, force === true || force === "rebuild");
+}
+function scrollToEl(el, instant) {
+  const box = $("#tbody"), br = box.getBoundingClientRect(), er = el.getBoundingClientRect();
+  const want = er.top - br.top - box.clientHeight * 0.22;
+  if (Math.abs(want) < 4) return;
+  const far = Math.abs(want) > box.clientHeight * 2.2;
+  box.scrollTo({ top: box.scrollTop + want, behavior: instant || far ? "auto" : "smooth" });
+}
+(function textFollowEvents() {
+  const box = $("#tbody"), stop = () => { if (tFollow) { tFollow = false; syncText(true); } };
+  ["touchstart", "wheel", "pointerdown"].forEach(ev => box.addEventListener(ev, stop, { passive: true }));
+  $("#tFol").addEventListener("click", () => { tFollow = true; syncText(true); });
+  audio.addEventListener("seeked", () => { if (textOpen) syncText(); });
+  audio.addEventListener("loadedmetadata", () => { if (textOpen) syncText(); });
+})();
 function openText(on) {
   on = on ?? !textOpen;
   if (on && !playerOpen) return;
@@ -1876,6 +1960,7 @@ function openText(on) {
   $("#pTafsir").classList.toggle("on", on);
   if (on) {
     if (queueOpen) openQueue(false);
+    tFollow = true; TLKey = ""; loadQuranSync().then(() => { if (textOpen) syncText("rebuild"); });
     renderText();
     if (!QT) loadQuranText().then(() => { if (textOpen) renderText(); })
       .catch(() => { if (textOpen) $("#tbody").innerHTML = `<div class="tload">Le texte n'a pas pu être chargé.<br>Ouvre-le une première fois avec du réseau : il sera ensuite disponible hors ligne.</div>`; });
@@ -1892,7 +1977,7 @@ $("#tPh").addEventListener("click", () => {
       .catch(() => { S.txtPh = false; save(); if (textOpen) { renderText(true); toast("La phonétique n'a pas pu être chargée"); } });
   } else renderText(true);
 });
-$("#tSz").addEventListener("click", () => { S.txtSz = (S.txtSz + 1) % 4; save(); keepAnchor(() => { $("#tbody").className = "hide-scroll s" + S.txtSz + (S.txtTr ? "" : " nofr"); }); toast(["Texte petit", "Texte moyen", "Texte grand", "Texte très grand"][S.txtSz]); });
+$("#tSz").addEventListener("click", () => { S.txtSz = (S.txtSz + 1) % 4; save(); keepAnchor(() => { $("#tbody").className = "hide-scroll s" + S.txtSz + (S.txtTr ? "" : " nofr") + (tFollow && TL ? " follow" : ""); }); toast(["Texte petit", "Texte moyen", "Texte grand", "Texte très grand"][S.txtSz]); });
 $("#pSpeed").addEventListener("click", () => { const v = [1, 1.25, 1.5, 0.75]; S.speed = v[(v.indexOf(S.speed) + 1) % v.length]; setRate(); save(); renderNow(); updatePosition(); });
 const toggleRepeat = () => { S.repeat = !S.repeat; save(); renderNow(); toast(S.repeat ? "Répétition de la sourate activée" : "Répétition désactivée"); };
 $("#qRepeat").addEventListener("click", toggleRepeat);
