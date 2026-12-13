@@ -14,7 +14,7 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Amiri+Quran&display=swap" rel="stylesheet">
 <style>
 /* =========================================================
    AS-SAJ — étape 1
@@ -233,6 +233,35 @@ body.player-open #tabs,body.player-open #mini,body.player-open #tabMini,body.pla
 .qi.cur{background:rgba(255,255,255,.12)}
 .qi.cur .pl{display:grid}
 .qi:active{background:rgba(255,255,255,.08)}
+
+/* v1.16 : texte du Coran (bouton ق) */
+#txt{position:absolute;inset:0;border-radius:26px;display:flex;flex-direction:column;overflow:hidden;
+  opacity:0;transform:translateY(24px) scale(.96);transform-origin:50% 100%;pointer-events:none;
+  transition:opacity .25s,transform .45s var(--ease)}
+#player.t #txt{opacity:1;transform:none;pointer-events:auto}
+#player.t #art{opacity:0;transform:scale(.92)}
+#player.t #aura i{animation-play-state:paused}
+.thead{display:flex;align-items:center;gap:8px;padding:14px 14px 8px;touch-action:none}
+.thead b{flex:1;min-width:0;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.thead .circle-btn{width:34px;height:34px;background:rgba(255,255,255,.1);font-size:14px;font-weight:700}
+.thead .circle-btn.on{background:#fff;color:#000}
+.thead .circle-btn svg{width:17px;height:17px}
+#tbody{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:4px 18px 22px;-webkit-user-select:text;user-select:text;--az:30px;--fz:15px}
+#tbody.s0{--az:26px;--fz:14px}#tbody.s2{--az:36px;--fz:16.5px}#tbody.s3{--az:44px;--fz:18px}
+#tbody .ay{padding:16px 0 15px;border-bottom:.5px solid rgba(255,255,255,.12)}
+#tbody .ay:last-of-type{border-bottom:0}
+#tbody .qa{font-family:"Amiri Quran","Amiri","Geeza Pro","Times New Roman",serif;direction:rtl;unicode-bidi:isolate;text-align:right;font-size:var(--az);line-height:2.05;color:#fff;font-weight:400}
+#tbody .an{display:inline-grid;place-items:center;min-width:1.15em;height:1.15em;padding:0 .12em;margin:0 .28em;border-radius:50%;border:1.5px solid hsla(var(--h),85%,72%,.75);font-size:.5em;line-height:1;font-family:"Amiri","Geeza Pro",serif;color:hsl(var(--h),90%,82%);vertical-align:.35em;font-weight:700}
+#tbody .ph{margin-top:6px;font-size:var(--fz);line-height:1.45;color:hsl(var(--h),90%,84%);font-style:italic;-webkit-user-select:text;user-select:text}
+#tbody .bsm .ph{font-size:calc(var(--fz) - 1px)}
+#tbody .fr{margin-top:8px;font-size:var(--fz);line-height:1.5;color:rgba(255,255,255,.7);-webkit-user-select:text;user-select:text}
+#tbody .fr i{font-style:normal;font-weight:700;color:rgba(255,255,255,.42);margin-right:6px;font-variant-numeric:tabular-nums}
+#tbody.nofr .fr{display:none}
+#tbody .bsm{padding:6px 0 18px;text-align:center;border-bottom:.5px solid rgba(255,255,255,.12)}
+#tbody .bsm .qa{text-align:center;font-size:calc(var(--az) * 1.08)}
+#tbody .bsm .fr{font-size:calc(var(--fz) - 1px)}
+#tbody .credit{margin-top:18px;text-align:center;font-size:12px;line-height:1.5;color:var(--muted)}
+#tbody .tload{padding:50px 20px;text-align:center;color:var(--muted);font-size:15px;line-height:1.5}
 /* bas du lecteur */
 .meta{display:flex;align-items:center;gap:12px}
 .meta .t{flex:1;min-width:0}
@@ -505,7 +534,8 @@ body.player-open #tabs,body.player-open #mini,body.player-open #tabMini,body.pla
   <div class="glabel">À propos</div>
   <div class="list">
     <div class="li"><div class="t"><b>Sources audio</b><span>mp3quran.net · quranicaudio.com · islamic.network</span></div></div>
-    <div class="li"><div class="t"><b>Version</b><span>As-Saj — v1.15</span></div></div>
+    <div class="li"><div class="t"><b>Texte du Coran</b><span>Texte arabe : The Noble Qur'an Encyclopedia (quranenc.com) · traduction française : Muhammad Hamidullah · phonétique : tanzil.net, adaptée en français — via le projet quran-json (licence CC BY-SA 4.0)</span></div></div>
+    <div class="li"><div class="t"><b>Version</b><span>As-Saj — v1.17</span></div></div>
   </div>
 </main>
 
@@ -555,6 +585,15 @@ body.player-open #tabs,body.player-open #mini,body.player-open #tabMini,body.pla
       </div>
       <label class="field" id="qsearch"><svg class="i"><use href="#i-search"/></svg><input id="qq" type="search" placeholder="Rechercher" autocomplete="off" autocorrect="off" spellcheck="false"></label>
       <div id="qlist" class="hide-scroll"></div>
+    </div>
+    <div id="txt" class="glass">
+      <div class="thead"><b id="tTitle">Texte</b>
+        <button class="circle-btn press" id="tTr" aria-label="Afficher la traduction française">Fr</button>
+        <button class="circle-btn press" id="tPh" aria-label="Afficher la phonétique">Ph</button>
+        <button class="circle-btn press" id="tSz" aria-label="Taille du texte">Aa</button>
+        <button class="circle-btn press" id="tClose" aria-label="Fermer le texte"><svg class="i"><use href="#i-down"/></svg></button>
+      </div>
+      <div id="tbody" class="hide-scroll"></div>
     </div>
   </div>
   <div class="meta">
@@ -645,7 +684,7 @@ const IN_FRAME = (() => { try { return window.self !== window.top; } catch (e) {
 if (IN_FRAME) document.documentElement.classList.add("inframe");
 
 const S = Object.assign({
-  rec: "afs", n: 1, k: 0, t: 0, speed: 1, favs: [], fav2: [], pin: [], hid: [], v: 0, autoNext: true, repeat: false, goal: 15, stats: {}, srv: null, amb: "", ambVol: .6, pls: null
+  rec: "afs", n: 1, k: 0, t: 0, speed: 1, favs: [], fav2: [], pin: [], hid: [], v: 0, autoNext: true, repeat: false, goal: 15, stats: {}, srv: null, amb: "", ambVol: .6, pls: null, txtTr: true, txtSz: 1, txtPh: false
 }, (() => { try { return JSON.parse(localStorage.getItem(KEY) || localStorage.getItem("tilawa.v1")) || {}; } catch (e) { return {}; } })());
 let saveTimer = 0, RESTORING = false;
 function save(now) {
@@ -657,6 +696,7 @@ const recById = id => RECITERS.find(r => r.id === id) || RECITERS[0];
 if (!RECITERS.some(r => r.id === S.rec)) S.rec = "afs";
 if (!(S.n >= 1 && S.n <= 114)) S.n = 1;
 let AUD = null, PL = null;                          // audition en cours / liste de lecture en cours
+let textOpen = false, QT = null, QTLoading = null, QP = null, QPLoading = null;
 let favOpen = false, favMode = "all", qRec = null, plOpen = false, plCur = null;
 const recGet = id => RECITERS.find(r => r.id === id);
 if ((S.v || 0) < 2) {                               // migration : favoris par sourate -> favoris récitant + sourate
@@ -675,6 +715,7 @@ S.fav2 = S.fav2.filter(k => { const [r, n] = k.split(":"); return recGet(r) && +
 const PL_SEED = [["d1", "Concentration & Travail"], ["d2", "Mode Sommeil"], ["d3", "Les plus belles récitations"], ["d4", "Douaa & Roqya"], ["d5", "Récitations émouvantes"]];
 if (!Array.isArray(S.pls)) { S.pls = PL_SEED.map(([id, name]) => ({ id, name, items: [] })); save(true); }
 S.pls = S.pls.filter(p => p && p.id && typeof p.name === "string").map(p => ({ id: String(p.id), name: p.name.slice(0, 40), items: [...new Set((Array.isArray(p.items) ? p.items : []).filter(k => { if (typeof k !== "string") return false; const [r, n] = k.split(":"); return recGet(r) && +n >= 1 && +n <= 114; }))] }));
+S.txtTr = S.txtTr !== false; S.txtPh = S.txtPh === true; S.txtSz = (S.txtSz >= 0 && S.txtSz <= 3) ? Math.round(S.txtSz) : 1;
 const isHidden = id => S.hid.includes(id), isPinned = id => S.pin.includes(id);
 { const r0 = recGet(S.rec), v0 = r0 && r0.vers && r0.vers[S.n]; S.k = +S.k || 0; if (S.k < 0 || S.k >= (v0 ? v0.length : 1)) S.k = 0; }
 const avail = (rec, n) => !rec.only || rec.only.includes(n);        // sourate disponible pour ce récitant ?
@@ -1406,6 +1447,7 @@ function renderNow() {
   $("#pRep2").classList.toggle("on", S.repeat);
   if (qRec !== S.rec) renderQueue($("#qq").value); else markQueue();
   renderRecent();
+  if (textOpen) renderText();
   markRc();
   if (!loaded) { $("#tCur").textContent = fmt(S.t); $("#tRem").textContent = "-:--"; $("#fill").style.transform = "scaleX(0)"; }
 }
@@ -1590,6 +1632,7 @@ function markQueue() { const old = $("#qlist .qi.cur"); if (old) old.classList.r
 function matchSurah(s, f) { return String(s[0]) === f || has(s[1], f) || has(s[3], f) || s[2].includes(f) || norm(s[2]).includes(f) || has(s[5], f); }
 function openQueue(on) {
   queueOpen = on ?? !queueOpen;
+  if (queueOpen && textOpen) openText(false);
   $("#player").classList.toggle("q", queueOpen);
   $("#pList").classList.toggle("on", queueOpen);
   if (queueOpen) { const el = $(`#qlist .qi.cur`) || $(`#qlist .qi[data-n="${S.n}"]`); if (el) { const box = $("#qlist"); box.scrollTop = el.offsetTop - box.clientHeight / 2 + el.offsetHeight / 2; } }
@@ -1645,7 +1688,7 @@ function openPlayer(on) {
   p.style.transform = "";
   p.classList.toggle("open", on);
   document.body.classList.toggle("player-open", on);
-  if (on) { updateProgress(true); startLoop(); } else { openQueue(false); renderStats(); }
+  if (on) { updateProgress(true); startLoop(); } else { openQueue(false); openText(false); renderStats(); }
 }
 let rafId = 0;
 function startLoop() { if (!rafId) rafId = requestAnimationFrame(loop); }
@@ -1681,13 +1724,14 @@ function updateProgress(force) {
 })();
 (function swipeForList() {
   let y0 = 0, x0 = 0, t0 = 0, on = false, done = false;
-  [$("#player .meta"), $("#art"), $("#queue .qhead"), $("#qsearch")].forEach(z => z.addEventListener("pointerdown", e => { if (!playerOpen) return; y0 = e.clientY; x0 = e.clientX; t0 = performance.now(); on = true; done = false; }));
+  [$("#player .meta"), $("#art"), $("#queue .qhead"), $("#qsearch"), $("#txt .thead")].forEach(z => z.addEventListener("pointerdown", e => { if (!playerOpen) return; y0 = e.clientY; x0 = e.clientX; t0 = performance.now(); on = true; done = false; }));
   window.addEventListener("pointermove", e => {
     if (!on || done) return;
     const dy = e.clientY - y0, dx = e.clientX - x0;
     if (Math.abs(dy) > 28 && Math.abs(dy) > Math.abs(dx) * 1.4) {
       done = true;
-      if (dy < 0 && !queueOpen) openQueue(true); else if (dy > 0 && queueOpen) openQueue(false); else done = false;
+      if (textOpen) { if (dy > 0) openText(false); else done = false; }
+      else if (dy < 0 && !queueOpen) openQueue(true); else if (dy > 0 && queueOpen) openQueue(false); else done = false;
       if (done) { suppressClick = true; setTimeout(() => suppressClick = false, 80); }
     }
   });
@@ -1785,7 +1829,70 @@ $("#pList").addEventListener("click", () => openQueue());
 $("#pReciter").addEventListener("click", reciterPicker);
 $("#pAmb").addEventListener("click", ambSheet);
 renderAmb();
-$("#pTafsir").addEventListener("click", () => soon("Le texte du Coran"));
+/* --- v1.16 : texte du Coran (arabe + traduction française), chargé à la demande depuis quran-ar-fr.json --- */
+function loadQuranText() {
+  if (QT) return Promise.resolve(QT);
+  if (!QTLoading) QTLoading = fetch("quran-ar-fr.json").then(r => { if (!r.ok) throw new Error("http " + r.status); return r.json(); })
+    .then(j => { if (!j || !Array.isArray(j.a) || j.a.length !== 114) throw new Error("format"); QT = j; return j; })
+    .catch(e => { QTLoading = null; throw e; });
+  return QTLoading;
+}
+function loadQuranPhon() {
+  if (QP) return Promise.resolve(QP);
+  if (!QPLoading) QPLoading = fetch("quran-phon-fr.json").then(r => { if (!r.ok) throw new Error("http " + r.status); return r.json(); })
+    .then(j => { if (!j || !Array.isArray(j.p) || j.p.length !== 114) throw new Error("format"); QP = j.p; return QP; })
+    .catch(e => { QPLoading = null; throw e; });
+  return QPLoading;
+}
+const ARDIG = n => String(n).replace(/\d/g, d => "٠١٢٣٤٥٦٧٨٩"[d]);
+function keepAnchor(fn) {   // change l'affichage sans perdre sa place dans la sourate
+  const box = $("#tbody"), top = box.getBoundingClientRect().top;
+  const el = [...box.querySelectorAll(".ay")].find(a => a.getBoundingClientRect().bottom > top + 12);
+  const off = el ? el.getBoundingClientRect().top - top : 0;
+  fn();
+  if (el) { const e2 = box.querySelector(`.ay[data-i="${el.dataset.i}"]`); for (let k = 0; e2 && k < 4; k++) { const d = e2.getBoundingClientRect().top - top - off; if (Math.abs(d) < 1) break; box.scrollTop += d; } }
+}
+function renderText(keep) {
+  if (keep) return keepAnchor(() => renderText());
+  const box = $("#tbody"), s = sur(S.n);
+  $("#tTitle").innerHTML = `${s[0]}. ${esc(s[1])} <span class="ar" style="font-weight:400;margin-left:4px">${s[2]}</span>`;
+  $("#tTr").classList.toggle("on", S.txtTr);
+  $("#tPh").classList.toggle("on", S.txtPh);
+  box.className = "hide-scroll s" + S.txtSz + (S.txtTr ? "" : " nofr");
+  if (!QT) { box.innerHTML = `<div class="tload">Chargement du texte…</div>`; return; }
+  const a = QT.a[S.n - 1], f = QT.f[S.n - 1] || [], ph = S.txtPh && QP ? QP[S.n - 1] || [] : null;
+  let h = "";
+  if (S.n !== 1 && S.n !== 9) h += `<div class="bsm"><div class="qa">بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ</div>${ph ? `<div class="ph">Bismi Allahi arrahmani arrahîmi</div>` : ""}<div class="fr">Au nom d'Allah, le Tout Miséricordieux, le Très Miséricordieux</div></div>`;
+  h += a.map((v, i) => `<div class="ay" data-i="${i}"><div class="qa">${esc(v)}<span class="an">${ARDIG(i + 1)}</span></div>${ph ? `<div class="ph">${esc(ph[i] || "")}</div>` : ""}<div class="fr"><i>${i + 1}</i>${esc(f[i] || "")}</div></div>`).join("");
+  h += `<div class="credit">Texte arabe : The Noble Qur'an Encyclopedia · traduction : Muhammad Hamidullah · phonétique : tanzil.net, adaptée (approximative)</div>`;
+  box.innerHTML = h;
+  box.scrollTop = 0;
+}
+function openText(on) {
+  on = on ?? !textOpen;
+  if (on && !playerOpen) return;
+  textOpen = on;
+  $("#player").classList.toggle("t", on);
+  $("#pTafsir").classList.toggle("on", on);
+  if (on) {
+    if (queueOpen) openQueue(false);
+    renderText();
+    if (!QT) loadQuranText().then(() => { if (textOpen) renderText(); })
+      .catch(() => { if (textOpen) $("#tbody").innerHTML = `<div class="tload">Le texte n'a pas pu être chargé.<br>Ouvre-le une première fois avec du réseau : il sera ensuite disponible hors ligne.</div>`; });
+  }
+}
+$("#pTafsir").addEventListener("click", () => openText());
+$("#tClose").addEventListener("click", () => openText(false));
+$("#tTr").addEventListener("click", () => { S.txtTr = !S.txtTr; save(); renderText(true); });
+$("#tPh").addEventListener("click", () => {
+  S.txtPh = !S.txtPh; save();
+  if (S.txtPh && !QP) {
+    $("#tPh").classList.add("on");
+    loadQuranPhon().then(() => { if (textOpen && S.txtPh) renderText(true); })
+      .catch(() => { S.txtPh = false; save(); if (textOpen) { renderText(true); toast("La phonétique n'a pas pu être chargée"); } });
+  } else renderText(true);
+});
+$("#tSz").addEventListener("click", () => { S.txtSz = (S.txtSz + 1) % 4; save(); keepAnchor(() => { $("#tbody").className = "hide-scroll s" + S.txtSz + (S.txtTr ? "" : " nofr"); }); toast(["Texte petit", "Texte moyen", "Texte grand", "Texte très grand"][S.txtSz]); });
 $("#pSpeed").addEventListener("click", () => { const v = [1, 1.25, 1.5, 0.75]; S.speed = v[(v.indexOf(S.speed) + 1) % v.length]; setRate(); save(); renderNow(); updatePosition(); });
 const toggleRepeat = () => { S.repeat = !S.repeat; save(); renderNow(); toast(S.repeat ? "Répétition de la sourate activée" : "Répétition désactivée"); };
 $("#qRepeat").addEventListener("click", toggleRepeat);
