@@ -287,6 +287,15 @@ body.player-open #tabs,body.player-open #mini,body.player-open #tabMini,body.pla
 #tPin button{padding:8px 11px;border-radius:14px;background:rgba(255,255,255,.14);color:#fff;font-size:13px;font-weight:700;white-space:nowrap}
 #tPin #tPinSet{background:#fff;color:#000}
 #txt.pin #tFol{bottom:78px}
+
+/* v1.20 : boucle de versets */
+#tLoop{display:flex;gap:8px;justify-content:center;align-items:center;margin:0 18px 6px}
+#tLoop button{padding:7px 14px;border-radius:16px;background:rgba(255,255,255,.14);color:#fff;font-size:13px;font-weight:700;white-space:nowrap}
+#tLoop button[hidden]{display:none}
+#tLoop.on #tLoopB{background:#fff;color:#000}
+#tLoop.sel #tLoopB{background:hsla(var(--h),90%,62%,.3);box-shadow:inset 0 0 0 1px hsla(var(--h),90%,75%,.6)}
+#tbody .ay.lp::before{content:"";position:absolute;left:2px;top:12%;bottom:12%;width:3px;border-radius:2px;background:hsla(var(--h),90%,72%,.95)}
+#tbody .ay.lp0{box-shadow:inset 0 0 0 1.5px hsla(var(--h),90%,78%,.75)}
 /* bas du lecteur */
 .meta{display:flex;align-items:center;gap:12px}
 .meta .t{flex:1;min-width:0}
@@ -560,7 +569,7 @@ body.player-open #tabs,body.player-open #mini,body.player-open #tabMini,body.pla
   <div class="list">
     <div class="li"><div class="t"><b>Sources audio</b><span>mp3quran.net · quranicaudio.com · islamic.network</span></div></div>
     <div class="li"><div class="t"><b>Texte du Coran</b><span>Texte arabe : The Noble Qur'an Encyclopedia (quranenc.com) · traduction française : Muhammad Hamidullah · phonétique : tanzil.net, adaptée en français — via le projet quran-json (licence CC BY-SA 4.0)</span></div></div>
-    <div class="li"><div class="t"><b>Version</b><span>As-Saj — v1.19</span></div></div>
+    <div class="li"><div class="t"><b>Version</b><span>As-Saj — v1.20</span></div></div>
   </div>
 </main>
 
@@ -618,6 +627,7 @@ body.player-open #tabs,body.player-open #mini,body.player-open #tabMini,body.pla
         <button class="circle-btn press" id="tSz" aria-label="Taille du texte">Aa</button>
         <button class="circle-btn press" id="tClose" aria-label="Fermer le texte"><svg class="i"><use href="#i-down"/></svg></button>
       </div>
+      <div id="tLoop"><button id="tLoopB" class="press">↻ Répéter des versets</button><button id="tLoopX" class="press" aria-label="Arrêter la boucle" hidden>✕</button></div>
       <div id="tNote" hidden><span id="tNoteT"></span><button id="tCal" class="press" hidden>Caler sur l'audio</button><button id="tCalX" class="press" hidden>Effacer mon calage</button></div>
       <div id="tbody" class="hide-scroll"></div>
       <button id="tFol" class="press">Suivre la lecture</button>
@@ -712,7 +722,7 @@ const IN_FRAME = (() => { try { return window.self !== window.top; } catch (e) {
 if (IN_FRAME) document.documentElement.classList.add("inframe");
 
 const S = Object.assign({
-  rec: "afs", n: 1, k: 0, t: 0, speed: 1, favs: [], fav2: [], pin: [], hid: [], v: 0, autoNext: true, repeat: false, goal: 15, stats: {}, srv: null, amb: "", ambVol: .6, pls: null, txtTr: true, txtSz: 1, txtPh: false
+  rec: "afs", n: 1, k: 0, t: 0, speed: 1, favs: [], fav2: [], pin: [], hid: [], v: 0, autoNext: true, repeat: false, goal: 15, stats: {}, srv: null, amb: "", ambVol: .6, pls: null, txtTr: true, txtSz: 1, txtPh: false, loop: null
 }, (() => { try { return JSON.parse(localStorage.getItem(KEY) || localStorage.getItem("tilawa.v1")) || {}; } catch (e) { return {}; } })());
 let saveTimer = 0, RESTORING = false;
 function save(now) {
@@ -724,6 +734,7 @@ const recById = id => RECITERS.find(r => r.id === id) || RECITERS[0];
 if (!RECITERS.some(r => r.id === S.rec)) S.rec = "afs";
 if (!(S.n >= 1 && S.n <= 114)) S.n = 1;
 let AUD = null, PL = null;                          // audition en cours / liste de lecture en cours
+let LOOP = null, FB = null;   // v1.20 : boucle de versets · récitant d'origine quand la lecture est un remplacement
 let tFollow = true, QS = null, QSLoading = null, TL = null, TLKey = "", curSeg = -2;
 let textOpen = false, QT = null, QTLoading = null, QP = null, QPLoading = null;
 let favOpen = false, favMode = "all", qRec = null, plOpen = false, plCur = null;
@@ -740,6 +751,7 @@ if ((S.v || 0) < 5) { if (!S.pin.includes("mossad") && !S.hid.includes("mossad")
 if ((S.v || 0) < 6) { if (!S.pin.includes("arbi") && !S.hid.includes("arbi")) S.pin.push("arbi"); S.v = 6; save(true); }   // v1.9 : Arbi ash-Shishani rejoint les récitants épinglés
 S.pin = S.pin.filter(id => recGet(id)); S.hid = S.hid.filter(id => recGet(id));
 S.fav2 = S.fav2.filter(k => { const [r, n] = k.split(":"); return recGet(r) && +n >= 1 && +n <= 114; });
+{ const l = S.loop; S.loop = (l && Number.isInteger(l.n) && Number.isInteger(l.a) && Number.isInteger(l.b) && l.n >= 1 && l.n <= 114 && l.a >= 1 && l.b >= l.a && l.b <= 286 && l.n === S.n) ? { n: l.n, a: l.a, b: l.b } : null; LOOP = S.loop ? { n: S.loop.n, a: S.loop.a, b: S.loop.b, count: 1 } : null; }
 /* v1.15 : playlists personnelles { id, name, items:["récitant:sourate", …] } ; les cinq premières sont celles de l'ancienne maquette (vides au départ) */
 const PL_SEED = [["d1", "Concentration & Travail"], ["d2", "Mode Sommeil"], ["d3", "Les plus belles récitations"], ["d4", "Douaa & Roqya"], ["d5", "Récitations émouvantes"]];
 if (!Array.isArray(S.pls)) { S.pls = PL_SEED.map(([id, name]) => ({ id, name, items: [] })); save(true); }
@@ -1283,9 +1295,21 @@ function sources(rec, n, k = 0) {
 function setRate() { audio.playbackRate = S.speed; audio.defaultPlaybackRate = S.speed; try { audio.preservesPitch = true; audio.webkitPreservesPitch = true; } catch (e) {} }
 
 /* charge une sourate ; doit être appelé pendant un toucher pour que play() soit autorisé */
+/* récitant de remplacement : d'abord tes récitants épinglés (dans l'ordre), puis n'importe lequel */
+function fallbackRec(n, fromId) {
+  const c = [...pinnedRecs(), ...RECITERS.filter(r => !isHidden(r.id))];
+  return c.find(r => r.id !== fromId && avail(r, n)) || null;
+}
 function load(n, recId, startAt = 0, autoplay = true, keepPL = false, k = 0) {
-  const rec = recById(recId || S.rec);
-  if (!avail(rec, n)) { toast(`${sur(n)[1]} n'est pas disponible pour ${rec.name}`, 3200); return false; }
+  let rec = recById(recId || S.rec), fbBase = null;
+  if (!avail(rec, n)) {                                 // v1.20 : la sourate manque chez ce récitant → un de tes favoris la lit
+    const alt = fallbackRec(n, rec.id);
+    if (!alt) { toast(`${sur(n)[1]} n'est pas disponible pour ${rec.name}`, 3200); return false; }
+    toast(`${sur(n)[1]} : pas chez ${rec.name}, lue par ${alt.name}`, 3800);
+    fbBase = rec.id; rec = alt; k = 0;
+  }
+  FB = fbBase;
+  if (LOOP && LOOP.n !== n) { LOOP = null; S.loop = null; clearTimeout(loopTimer); loopUI(); }
   if (!(k >= 0 && k < nv(rec, n))) k = 0;
   if (!keepPL) PL = null;
   S.n = n; S.k = k; S.rec = rec.id; S.t = startAt; save();
@@ -1346,6 +1370,7 @@ audio.addEventListener("ratechange", () => { if (audio.playbackRate !== S.speed 
 audio.addEventListener("ended", () => {
   if (AUD) { audEnded(); return; }
   flushListen();
+  if (loopEnded()) return;
   if (S.repeat) { audio.currentTime = 0; audio.play().catch(() => {}); return; }
   const vi = vInfo(recById(S.rec), S.n, S.k + 1);
   if (vi && (vi.p || PL || S.autoNext) && goNext()) return;      // partie suivante d'un long fichier : toujours enchaînée
@@ -1403,6 +1428,8 @@ if ("mediaSession" in navigator) {
 function goNext() {
   { const r0 = recById(S.rec); if (S.k + 1 < nv(r0, S.n)) return load(S.n, S.rec, 0, true, !!PL, S.k + 1); }   // version suivante de la même sourate
   if (PL) { if (PL.i < PL.items.length - 1) { PL.i++; const it = PL.items[PL.i]; return load(it.n, it.rec, 0, true, true); } return false; }
+  { const bid = FB || S.rec, b = recById(bid);
+    if (!b.only || b.only.length >= 30) { const k = S.n + 1; return k <= 114 ? load(k, bid, 0, true) : false; } }   // v1.20 : une sourate manquante est lue par un favori, puis on revient au récitant d'origine
   const rec = recById(S.rec); let k = S.n + 1; while (k <= 114 && !avail(rec, k)) k++;
   return k <= 114 ? load(k, S.rec, 0, true) : false;
 }
@@ -1411,6 +1438,8 @@ function prev() {
   if (loaded && audio.currentTime > 5) { audio.currentTime = 0; return; }
   if (S.k > 0) { load(S.n, S.rec, 0, true, !!PL, S.k - 1); return; }
   if (PL) { if (PL.i > 0) { PL.i--; const it = PL.items[PL.i]; load(it.n, it.rec, 0, true, true); } else if (loaded) audio.currentTime = 0; return; }
+  { const bid = FB || S.rec, b = recById(bid);
+    if (!b.only || b.only.length >= 30) { if (S.n > 1) load(S.n - 1, bid, 0, true); return; } }
   const rec = recById(S.rec); let k = S.n - 1; while (k >= 1 && !avail(rec, k)) k--;
   if (k >= 1) load(k, S.rec, 0, true);
 }
@@ -1647,7 +1676,7 @@ function qiHTML(s, rec) {
   const sub = (k) => { const i = V[k], d = i.d ? " · " + fmtMin(i.d) : ""; return i.l ? esc(i.l) + d : esc(s[3]) + " · " + s[4] + " versets" + d; };
   const pl = `<span class="pl"><svg class="i"><use href="#i-play"/></svg></span>`;
   const off = k => !na && verDl(rec, s[0], k) ? `<svg class="i off"><use href="#i-dl"/></svg>` : "";
-  let h = `<button class="qi${na ? " na" : ""}" data-n="${s[0]}" data-k="0"><div class="n">${s[0]}</div><div class="t"><b>${esc(s[1])} <span class="ar">(${s[2]})</span>${off(0)}</b><span>${na ? "Non disponible pour ce récitant" : V ? sub(0) : esc(s[3]) + " · " + s[4] + " versets"}</span></div>${pl}</button>`;
+  let h = `<button class="qi${na ? " na" : ""}" data-n="${s[0]}" data-k="0"><div class="n">${s[0]}</div><div class="t"><b>${esc(s[1])} <span class="ar">(${s[2]})</span>${off(0)}</b><span>${na ? "Pas chez ce récitant · lue par un de tes favoris" : V ? sub(0) : esc(s[3]) + " · " + s[4] + " versets"}</span></div>${pl}</button>`;
   if (V) for (let k = 1; k < V.length; k++) h += `<button class="qi qv" data-n="${s[0]}" data-k="${k}"><div class="n">↳</div><div class="t"><b>${esc(s[1])}${off(k)}</b><span>${sub(k)}</span></div>${pl}</button>`;
   return h;
 }
@@ -1730,6 +1759,7 @@ function updateProgress(force) {
   $("#fill").style.transform = `scaleX(${r})`;
   $("#tCur").textContent = fmt(c);
   $("#tRem").textContent = isFinite(d) && d > 0 ? "-" + fmt(d - c) : "-:--";
+  if (LOOP) loopTick();
   if (textOpen) syncText();
 }
 (function dragToClose() {
@@ -1898,7 +1928,7 @@ function renderText(keep) {
   box.innerHTML = h;
   box.scrollTop = 0;
   pinV = null; $("#tPin").classList.remove("on"); $("#txt").classList.remove("pin");
-  curSeg = -2; TLKey = ""; syncText("rebuild");
+  curSeg = -2; TLKey = ""; loopUI(); syncText("rebuild");
 }
 /* --- v1.18 : le texte suit la récitation ---
    1) fichiers hébergés (Arbi, Mahdi Shishani) : repères mesurés sur l'audio, dans quran-sync.json
@@ -2055,7 +2085,7 @@ async function calibrate() {
   if (!key || !QT) return;
   if (ch.length > 1) { toast("Les sourates en plusieurs parties : touche un verset pour caler à la main", 4200); return; }
   const info = vInfo(rec, n, k) || {}, T0 = (loaded && isFinite(audio.duration) && audio.duration) || info.d || 0;
-  if (T0 > 900) { toast("Fichier trop long pour l'analyse (15 min max) : touche un verset pour caler à la main", 4200); return; }
+  if (T0 > 1800) { toast("Fichier trop long pour l'analyse (30 min max) : touche un verset pour caler à la main", 4200); return; }
   const [a, b] = rangeOf((vInfo(rec, n, ch[0]) || {}).l, QT.a[n - 1].length);
   CALBUSY.on = true; btn.disabled = true; btn.textContent = "Analyse en cours…";
   const src = audio.src;
@@ -2090,9 +2120,14 @@ function pinOpen(v) {
   $("#tPin").classList.add("on"); $("#txt").classList.add("pin");
 }
 $("#tbody").addEventListener("click", e => {
-  if (!TL) return;
+  if (!TL && !loopSel) return;
   const el = e.target.closest(".ay,.bsm"); if (!el) return;
   const v = el.classList.contains("bsm") ? 0 : +el.dataset.i + 1;
+  if (loopSel) {
+    if (v === 0) { toast("Choisis un verset numéroté"); return; }
+    if (loopSel === 1) { loopSelA = v; loopSel = 2; loopUI(); return; }
+    loopSet(Math.min(loopSelA, v), Math.max(loopSelA, v)); return;
+  }
   if (!TL.seg.some(s => s.v === v)) { toast("Ce verset n'est pas dans ce fichier"); return; }
   pinOpen(v);
 });
@@ -2110,10 +2145,95 @@ $("#tPinSet").addEventListener("click", () => {
 });
 $("#tCal").addEventListener("click", calibrate);
 $("#tCalX").addEventListener("click", () => { const key = curKey(); if (key && CAL[key]) { delete CAL[key]; calSave(); TLKey = ""; syncText("rebuild"); toast("Calage effacé"); } });
+/* --- v1.20 : chronologie disponible sans ouvrir le texte, et boucle de versets --- */
+function tlRefresh(force) {
+  if (!QT) return false;
+  const key = S.rec + "|" + S.n + "|" + (S.k || 0) + "|" + (loaded && isFinite(audio.duration) ? Math.round(audio.duration) : 0);
+  if (key !== TLKey || force === "rebuild") { TL = buildTimeline(); TLKey = key; curSeg = -2; return true; }
+  return false;
+}
+let loopTimer = 0, loopSel = 0, loopSelA = 0, loopWait = false, loopSw = "";
+/* fenêtre de la boucle dans le fichier en cours : { s, e, last } ou null */
+function loopWin() {
+  if (!LOOP || LOOP.n !== S.n || !loaded) return null;
+  if ((!QT || !QS) && !loopWait) {
+    loopWait = true;
+    Promise.all([QT ? 0 : loadQuranText(), loadQuranSync()]).then(() => { loopWait = false; TLKey = ""; loopTick(); }).catch(() => {});
+  }
+  if (!QT || !QS) return null;
+  tlRefresh(); if (!TL) return null;
+  const seg = TL.seg, i = seg.findIndex(x => x.v === LOOP.a);
+  if (i < 0) { loopSwitch(); return null; }
+  const j = seg.findIndex(x => x.v === LOOP.b + 1), dur = isFinite(audio.duration) ? audio.duration : 0;
+  const e = j >= 0 ? seg[j].t : dur;
+  if (!(e > seg[i].t + 1)) return null;
+  return { s: Math.max(0, seg[i].t - 0.1), e, last: j < 0 };
+}
+/* le verset de départ n'est pas dans ce fichier : on cherche la version qui le contient */
+function loopSwitch() {
+  const rec = recById(S.rec), key = S.rec + "|" + S.n + "|" + S.k;
+  if (loopSw === key || !QT) return; loopSw = key;
+  const nvs = QT.a[S.n - 1].length;
+  for (let k = 0; k < nv(rec, S.n); k++) {
+    const i = vInfo(rec, S.n, k); if (!i || i.p || k === S.k) continue;
+    const [x, y] = rangeOf(i.l, nvs);
+    if (x <= LOOP.a && LOOP.a <= y) { load(S.n, S.rec, 0, true, !!PL, k); return; }
+  }
+}
+function loopJump(manualEnd) {
+  const w = loopWin(); if (!w || (audio.paused && !manualEnd)) return;
+  if (!manualEnd && audio.currentTime < w.e - 0.4) return;
+  audio.currentTime = w.s; LOOP.count++; loopUI();
+  if (audio.paused) audio.play().catch(() => {});
+}
+function loopTick() {
+  if (!LOOP || AUD || !loaded || audio.seeking) return;
+  const w = loopWin(); if (!w) return;
+  const c = audio.currentTime, rate = audio.playbackRate || 1;
+  clearTimeout(loopTimer);
+  if (!w.last && c >= w.e - 0.03) loopJump();
+  else if (c < w.s - 0.6 || (w.last && c >= w.e - 0.12)) { if (w.last && c >= w.e - 0.12) loopJump(); else audio.currentTime = w.s; }
+  else if (!audio.paused && !w.last && w.e - c < 0.8) loopTimer = setTimeout(loopJump, Math.max(0, (w.e - c) / rate * 1000));
+}
+function loopEnded() {                       // fin du fichier : si la boucle va jusqu'au dernier verset, on repart
+  if (!LOOP) return false;
+  const w = loopWin(); if (!w) return false;
+  audio.currentTime = w.s; LOOP.count++; loopUI(); audio.play().catch(() => {}); return true;
+}
+function loopUI() {
+  const row = $("#tLoop"), b = $("#tLoopB"), x = $("#tLoopX");
+  row.classList.toggle("on", !!LOOP && !loopSel); row.classList.toggle("sel", !!loopSel);
+  if (loopSel === 1) { b.textContent = "Touche le premier verset…"; x.hidden = false; }
+  else if (loopSel === 2) { b.textContent = "Touche le dernier verset…"; x.hidden = false; }
+  else if (LOOP && LOOP.n === S.n) { b.textContent = `↻ Versets ${LOOP.a} → ${LOOP.b} · tour ${LOOP.count}`; x.hidden = false; }
+  else { b.textContent = "↻ Répéter des versets"; x.hidden = true; }
+  const box = $("#tbody");
+  box.querySelectorAll(".lp,.lp0").forEach(e => e.classList.remove("lp", "lp0"));
+  const a = loopSel === 2 ? loopSelA : LOOP && LOOP.n === S.n ? LOOP.a : 0, bb = loopSel === 2 ? loopSelA : LOOP && LOOP.n === S.n ? LOOP.b : 0;
+  if (a) for (let v = a; v <= bb; v++) { const el = box.querySelector(`.ay[data-i="${v - 1}"]`); if (el) el.classList.add("lp"); }
+}
+function loopStop(silent) {
+  LOOP = null; S.loop = null; loopSel = 0; clearTimeout(loopTimer); save(); loopUI(); if (!silent) toast("Boucle arrêtée");
+}
+function loopSet(a, b) {
+  LOOP = { n: S.n, a, b, count: 1 }; S.loop = { n: S.n, a, b }; loopSel = 0; loopSw = ""; save();
+  tFollow = true; TLKey = ""; loopUI();
+  const w = loopWin();
+  if (w) { audio.currentTime = w.s; if (audio.paused) play(); } else if (loaded) { /* version à changer ou repères en cours de chargement */ }
+  syncText(true);
+  toast(TL && !TL.precise ? "Boucle lancée. Repères estimés : « Caler sur l'audio » rend la coupure plus juste." : `Boucle : versets ${a} à ${b}`, TL && !TL.precise ? 5200 : 2800);
+}
+$("#tLoopB").addEventListener("click", () => {
+  pinOpen(null);
+  loopSel = 1; loopSelA = 0; loopUI();
+});
+$("#tLoopX").addEventListener("click", () => { if (loopSel) { loopSel = 0; loopUI(); } else loopStop(); });
+audio.addEventListener("timeupdate", () => { if (LOOP) loopTick(); });
+audio.addEventListener("loadedmetadata", () => { if (LOOP) loopTick(); });
+if (LOOP) setTimeout(loopWin, 800);
 function syncText(force) {
   if (!textOpen || AUD || !QT) return;
-  const key = S.rec + "|" + S.n + "|" + (S.k || 0) + "|" + (loaded && isFinite(audio.duration) ? Math.round(audio.duration) : 0);
-  if (key !== TLKey || force === "rebuild") { TL = buildTimeline(); TLKey = key; curSeg = -2; updateNote(); }
+  if (tlRefresh(force)) updateNote();
   const box = $("#tbody");
   if (!TL) { box.classList.remove("follow"); $("#tFol").classList.remove("on"); return; }
   const c = loaded ? audio.currentTime : S.t;
