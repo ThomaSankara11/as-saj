@@ -343,6 +343,8 @@ body.player-open #tabs,body.player-open #mini,body.player-open #tabMini,body.pla
 .act:active{background:rgba(255,255,255,.08)}
 .act .ck{margin-left:auto;color:var(--accent)}
 .act.danger{color:#ff453a}
+.act.na{opacity:.38}
+.act.na small{font-style:italic}
 .act small{display:block;font-weight:400;font-size:13px;color:var(--muted)}
 
 
@@ -575,7 +577,7 @@ body.player-open #tabs,body.player-open #mini,body.player-open #tabMini,body.pla
   <div class="list">
     <div class="li"><div class="t"><b>Sources audio</b><span>mp3quran.net · quranicaudio.com · islamic.network</span></div></div>
     <div class="li"><div class="t"><b>Texte du Coran</b><span>Texte arabe : The Noble Qur'an Encyclopedia (quranenc.com) · traduction française : Muhammad Hamidullah · phonétique : tanzil.net, adaptée en français — via le projet quran-json (licence CC BY-SA 4.0)</span></div></div>
-    <div class="li"><div class="t"><b>Version</b><span>As-Saj — v1.21</span></div></div>
+    <div class="li"><div class="t"><b>Version</b><span>As-Saj — v1.22</span></div></div>
   </div>
 </main>
 
@@ -1850,8 +1852,12 @@ $("#scrim").addEventListener("click", closeSheet);
   });
 })();
 function reciterPicker() {
-  openSheet(`<div class="sh-title">Choisir un récitant</div>` + [...pinnedRecs(), ...restRecs()].map(r => `<button class="act" data-a="${r.id}">${avatar(r, 40)}<span>${isPinned(r.id) ? "★ " : ""}${esc(r.name)}<small class="ar" style="text-align:left">${r.ar}</small></span>${r.id === S.rec ? '<svg class="i ck"><use href="#i-check"/></svg>' : ""}</button>`).join(""),
-    id => { closeSheet(); pickReciter(id); });
+  openSheet(`<div class="sh-title">Choisir un récitant</div>` + [...pinnedRecs(), ...restRecs()].map(r => `<button class="act${avail(r, S.n) ? "" : " na"}" data-a="${r.id}">${avatar(r, 40)}<span>${isPinned(r.id) ? "★ " : ""}${esc(r.name)}<small class="ar" style="text-align:left">${avail(r, S.n) ? r.ar : "n'a pas cette sourate"}</small></span>${r.id === S.rec ? '<svg class="i ck"><use href="#i-check"/></svg>' : ""}</button>`).join(""),
+    id => {
+      const r = recById(id);
+      if (!avail(r, S.n)) { toast(`${r.name} n'a pas la sourate ${sur(S.n)[1]}`, 3000); return; }   // v1.22 : feuille laissée ouverte
+      closeSheet(); pickReciter(id);
+    });
 }
 function pickReciter(id, openP) {
   if (id === S.rec && loaded) { if (openP) openPlayer(true); return; }
